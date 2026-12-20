@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Peso Guard demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='13' width='32' height='6' fill='%230a5cff'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ffb400' stroke='%230b0d12' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<style>:root {
+  color-scheme: light;
+  --bg: #fff; --ink: #0b0d12; --mut: #545c6a; --rule: #d9dce2; --soft: #f5f5f4; --soft2: #e9e9e7;
+  --blue: #0a5cff; --field: #0a5cff; --onfield: #fff; --link: #0a4fdc;
+  --red: #c81e17; --redbg: #fdeceb; --amber: #ffb400; --amberbg: #fff3d1; --amberink: #7a4b00; --green: #00734a; --greenbg: #e2f5ec;
+  --sales: #0a5cff; --costs: #b45309; --profit: #008060;
+  --strip: #0b0d12; --paper: #fff; --shade: 0 1px 2px rgb(0 0 0 / .12), 0 10px 28px rgb(0 0 0 / .1);
+  --font: Figtree, "Avenir Next", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
+  color-scheme: dark;
+  --bg: #0e1116; --ink: #f3f5f9; --mut: #a9b1c0; --rule: #2c323d; --soft: #171b22; --soft2: #242a34;
+  --blue: #4d8dff; --field: #0b318c; --onfield: #fff; --link: #8ab4ff;
+  --red: #ff7a72; --redbg: #3a1715; --amberbg: #3a2c06; --amberink: #ffd166; --green: #45d39a; --greenbg: #0e3325;
+  --sales: #4d8dff; --costs: #d9692b; --profit: #12a06a;
+  --strip: #242a34; --paper: #f7f7f5; --shade: 0 1px 2px rgb(0 0 0 / .5), 0 10px 28px rgb(0 0 0 / .5);
+} }
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #0e1116; --ink: #f3f5f9; --mut: #a9b1c0; --rule: #2c323d; --soft: #171b22; --soft2: #242a34;
+  --blue: #4d8dff; --field: #0b318c; --onfield: #fff; --link: #8ab4ff;
+  --red: #ff7a72; --redbg: #3a1715; --amberbg: #3a2c06; --amberink: #ffd166; --green: #45d39a; --greenbg: #0e3325;
+  --sales: #4d8dff; --costs: #d9692b; --profit: #12a06a;
+  --strip: #242a34; --paper: #f7f7f5; --shade: 0 1px 2px rgb(0 0 0 / .5), 0 10px 28px rgb(0 0 0 / .5);
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--font); overflow-x: clip; padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+h1, h2, h3, p, ul, ol, figure, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-weight: 800; line-height: 1.12; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: 26px; } h3 { font-size: 19px; }
+p { text-wrap: pretty; max-width: 68ch; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; text-align: inherit; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+[tabindex="-1"]:focus { outline: none; }
+.hero :focus-visible, .ask:focus-visible { outline-color: var(--amber); }
+.mut { color: var(--mut); } .small { font-size: 14px; } .tnum, td.n, .amt { font-variant-numeric: tabular-nums; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; z-index: 50; background: var(--bg); padding: 10px 14px; }
+.wrap { max-width: 1240px; margin-inline: auto; padding-inline: max(16px, 4vw); }
+section.band { padding-block: clamp(26px, 4vw, 52px); }
+svg.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* top */
+.strip { background: var(--strip); color: #fff; }
+.strip button { display: block; width: 100%; min-height: 44px; padding: 6px max(16px, 4vw); font-size: 14px; text-align: center; line-height: 1.35; }
+.strip u { text-underline-offset: 3px; }
+.top { position: relative; overflow-x: clip; }
+.top .wrap { display: flex; align-items: center; gap: 12px; min-height: 64px; position: relative; }
+.brand { font-weight: 800; font-size: 19px; letter-spacing: -.01em; display: none; align-items: center; gap: 10px; white-space: nowrap; background: var(--bg); position: relative; z-index: 1; }
+.brand i { width: 22px; height: 22px; border-radius: 50%; border: 6px solid var(--blue); background: var(--bg); flex: none; }
+.who { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; font-size: 18px; max-width: 60vw; }
+.who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ask { margin-left: auto; min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--ink); color: var(--bg); font-weight: 700; display: flex; align-items: center; gap: 8px; flex: none; }
+.rail { display: none; }
+
+/* the line with five stops */
+.stops { position: fixed; z-index: 20; inset: auto 0 0 0; background: var(--bg); border-top: 1px solid var(--rule); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.stops ul { display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+.stops ul::before { content: ""; position: absolute; left: 0; right: 0; top: 17px; height: 5px; background: var(--blue); }
+.stops button { width: 100%; height: 66px; display: grid; justify-items: center; align-content: start; padding-top: 10px; gap: 5px; font-size: 14px; font-weight: 600; color: var(--mut); position: relative; }
+.stops i { width: 19px; height: 19px; border-radius: 50%; background: var(--bg); border: 5px solid var(--blue); }
+.stops [aria-current] { color: var(--ink); font-weight: 800; }
+.stops [aria-current] i { background: var(--amber); border-color: var(--ink); width: 23px; height: 23px; margin: -2px 0; }
+.stops b { position: absolute; top: 3px; left: calc(50% + 8px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--red); color: var(--bg); font-size: 13px; line-height: 20px; text-align: center; font-weight: 800; }
+
+/* blue field */
+.hero { background: var(--field); color: var(--onfield); }
+.hero .wrap { padding-block: clamp(22px, 3vw, 40px); }
+.hero h1 { font-size: 17px; font-weight: 600; letter-spacing: 0; }
+.big { font-size: clamp(44px, 12vw, 68px); font-weight: 800; line-height: 1.02; letter-spacing: -.025em; font-variant-numeric: tabular-nums; display: block; margin-block: 2px 10px; }
+.why { text-decoration: underline; text-decoration-style: dotted; text-decoration-thickness: 2px; text-underline-offset: .16em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.why:hover { text-decoration-style: solid; }
+.hlnk { min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; margin-bottom: 12px; }
+.say { font-size: 18px; line-height: 1.45; max-width: 46ch; }
+.seg { display: inline-flex; border-radius: 22px; padding: 3px; background: color-mix(in srgb, currentColor 14%, transparent); max-width: 100%; }
+.seg button { min-height: 44px; padding: 0 15px; border-radius: 20px; font-weight: 600; font-size: 15px; display: grid; place-items: center; text-align: center; line-height: 1.15; cursor: pointer; }
+.seg [aria-pressed=true] { background: var(--bg); color: var(--ink); }
+
+/* charts */
+.chart { position: relative; }
+.chart svg.plot { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.plot text { font: 500 13px var(--font); fill: var(--mut); font-variant-numeric: tabular-nums; }
+.plot .strong { fill: var(--ink); font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.plot .grid { stroke: var(--rule); stroke-width: 1; }
+.plot .ref { stroke: var(--mut); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.plot .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.plot .cross { stroke: var(--mut); stroke-width: 1; }
+.hero .plot text { fill: #fff; fill-opacity: .9; } .hero .plot .strong { fill: #fff; fill-opacity: 1; stroke: var(--field); }
+.hero .plot .grid { stroke: rgb(255 255 255 / .22); } .hero .plot .ref { stroke: var(--amber); } .hero .plot .cross { stroke: #fff; }
+.tip { position: absolute; z-index: 5; pointer-events: none; background: var(--ink); color: var(--bg); padding: 8px 12px; border-radius: 8px; font-size: 14px; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tip b { display: block; }
+[hidden] { display: none !important; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--mut); margin-bottom: 8px; }
+.key span { display: inline-flex; align-items: center; gap: 7px; } .key i { width: 18px; height: 4px; border-radius: 2px; background: var(--c); } .key i.soft { background: #e0b48c; background: color-mix(in srgb, var(--c) 38%, var(--bg)); } .key i.box { height: 12px; width: 12px; border-radius: 3px; }
+.key i.dash { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 9px); }
+details.tbl { margin-top: 10px; } details.tbl summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; font-size: 15px; }
+.scroll { overflow-x: auto; }
+
+/* lists */
+.todo li + li, .rows li + li { border-top: 1px solid var(--rule); }
+.todo button { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 12px; padding: 15px 0; align-items: start; }
+.todo button:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.todo strong { display: block; font-size: 18px; font-weight: 700; line-height: 1.25; }
+.todo .amt { font-weight: 800; font-size: 18px; text-align: right; white-space: nowrap; } .todo .amt small { display: block; font-weight: 500; font-size: 13px; color: var(--mut); }
+.todo p { font-size: 15.5px; color: var(--mut); line-height: 1.42; margin-top: 2px; }
+.dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; }
+.dot.r { background: var(--red); color: var(--bg); } .dot.a { background: var(--amber); color: #0b0d12; } .dot.g { background: var(--green); color: var(--bg); } .dot.m { background: var(--soft2); color: var(--ink); } .dot.b { background: var(--blue); color: #fff; }
+.tag { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; } .tag svg { width: 16px; height: 16px; }
+.tag.r { color: var(--red); } .tag.a { color: var(--amberink); } .tag.g { color: var(--green); } .tag.m { color: var(--mut); font-weight: 600; }
+
+/* December */
+.sums { display: grid; gap: 0; }
+.sums > div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.sums dt { font-size: 17px; } .sums dd { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.endof { margin-top: 18px; } .endof .num { font-size: 40px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; display: block; margin-block: 2px 6px; font-variant-numeric: tabular-nums; }
+
+/* cost bars */
+.bars { display: grid; gap: 11px; margin-top: 6px; }
+.bars li { display: grid; grid-template-columns: minmax(96px, 170px) minmax(0, 1fr); gap: 2px 14px; align-items: center; }
+.bars .lab { font-size: 15.5px; line-height: 1.25; } .bars .lab small { display: block; color: var(--mut); font-size: 13.5px; }
+.bars .run { display: flex; align-items: center; gap: 2px; } .bars .run u { display: block; height: 18px; background: var(--costs); text-decoration: none; border-radius: 0; }
+.bars .run u.later { background: #e0b48c; background: color-mix(in srgb, var(--costs) 38%, var(--bg)); } .bars .run u:last-of-type { border-radius: 0 4px 4px 0; }
+.bars .run span { margin-left: 8px; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* amber field */
+.saved { background: var(--amber); color: #0b0d12; }
+.saved dl { display: grid; gap: 18px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); margin-top: 16px; }
+.saved dt { font-size: 15.5px; line-height: 1.3; } .saved dd { font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.saved :focus-visible { outline-color: #0b0d12; }
+
+/* buttons and forms */
+.btn { min-height: 48px; padding: 10px 20px; border-radius: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--soft2); line-height: 1.2; text-align: center; }
+.btn:hover { filter: brightness(.95); } .btn.go { background: var(--blue); color: #fff; } .btn.bad { background: var(--red); color: var(--bg); } .btn.ink { background: var(--ink); color: var(--bg); }
+:root[data-theme=dark] .btn.go { color: #07122b; } @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .btn.go { color: #07122b; } }
+.btn[disabled] { opacity: .5; cursor: default; } .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.mini { min-height: 44px; padding: 6px 14px; font-size: 15px; border-radius: 9px; }
+.lnk { color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+label.f { display: grid; gap: 5px; font-size: 14.5px; font-weight: 600; } label.f small { font-weight: 400; color: var(--mut); font-size: 14px; }
+input, select, textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1.5px solid color-mix(in srgb, var(--ink) 42%, var(--bg)); border-radius: 9px; background: var(--bg); color: var(--ink); font-size: 16px; font-weight: 400; }
+select { appearance: none; padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-size: 7px 7px; background-position: calc(100% - 19px) 55%, calc(100% - 12px) 55%; background-repeat: no-repeat; text-overflow: ellipsis; }
+textarea { min-height: 150px; line-height: 1.45; resize: vertical; } input[type=range] { padding: 0; border: 0; accent-color: var(--blue); min-height: 44px; background: none; }
+input[type=number], .money { font-variant-numeric: tabular-nums; }
+.err { color: var(--red); font-weight: 600; font-size: 15.5px; } .err:empty { display: none; }
+.grid2 { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .wide { grid-column: 1 / -1; }
+
+/* bills */
+.mail { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; justify-content: space-between; }
+.mail h1 { font-size: clamp(30px, 5vw, 42px); } .mail code { font: 600 15px ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.group { margin-top: 26px; } .group > h2 { font-size: 18px; display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 3px solid var(--ink); } .group > h2 span { font-variant-numeric: tabular-nums; }
+.bill { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; padding: 12px 10px; margin-inline: -10px; width: calc(100% + 20px); border-radius: 10px; }
+.bill:hover { background: var(--soft); } .bill[aria-current] { background: var(--soft2); }
+.bill strong { font-weight: 700; font-size: 17px; line-height: 1.3; } .bill .amt { font-weight: 800; font-size: 17px; } .bill .small { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; color: var(--mut); }
+.payrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 12px 0; }
+#detail { background: var(--bg); } #detail > .in { display: grid; gap: 18px; } .back { display: inline-flex; justify-self: start; align-items: center; gap: 6px; min-height: 48px; font-weight: 700; }
+.note { border-radius: 12px; padding: 16px 18px; display: grid; gap: 10px; } .note.r { background: var(--redbg); } .note.a { background: var(--amberbg); } .note.g { background: var(--greenbg); } .note.m { background: var(--soft); }
+.note h2 { font-size: 22px; display: flex; gap: 10px; align-items: center; } .note.r h2 { color: var(--red); } .note.a h2 { color: var(--amberink); } .note.g h2 { color: var(--green); }
+.cmp { display: grid; gap: 1px; background: color-mix(in srgb, var(--ink) 20%, transparent); border-block: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); }
+.cmp div { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 2px 12px; padding: 9px 0; background: inherit; } .note.r .cmp div { background: var(--redbg); } .note.a .cmp div { background: var(--amberbg); }
+.cmp dt { color: var(--mut); font-size: 15px; } .cmp dd { font-weight: 700; overflow-wrap: anywhere; } .cmp mark { background: var(--red); color: var(--bg); border-radius: 3px; padding: 0 3px; }
+.steps { display: grid; gap: 6px; counter-reset: s; } .steps li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; } .steps li::before { counter-increment: s; content: counter(s) "."; font-weight: 800; }
+.pair { display: grid; gap: 22px; }
+.paper { background: var(--paper); color: #14161b; box-shadow: var(--shade); padding: 22px 20px; font-size: 15px; line-height: 1.45; border-radius: 3px; position: relative; }
+.paper header { display: flex; justify-content: space-between; gap: 14px; align-items: start; border-bottom: 2px solid #14161b; padding-bottom: 10px; margin-bottom: 12px; } .paper header b { font-size: 19px; font-weight: 800; line-height: 1.15; } .paper header span { text-align: right; font-size: 14px; }
+.paper table { width: 100%; border-collapse: collapse; margin-block: 10px; } .paper td, .paper th { padding: 6px 0; border-bottom: 1px solid #d5d5d0; text-align: left; vertical-align: top; font-size: 14.5px; } .paper th { font-weight: 600; font-size: 13.5px; } .paper .n { text-align: right; white-space: nowrap; padding-left: 10px; font-variant-numeric: tabular-nums; }
+.paper .tot { display: flex; justify-content: space-between; font-weight: 800; font-size: 19px; } .paper .sam { font-size: 13px; color: #5c5f66; margin-top: 14px; }
+.paper mark { background: #ffe9a8; color: inherit; border-radius: 3px; padding: 1px 4px; margin: -1px -4px -1px 0; transition: background .15s, box-shadow .15s; } .paper mark.on { background: #ffb400; box-shadow: 0 0 0 3px #ffb400; }
+.paper.hand { background: #fffbe6 repeating-linear-gradient(#0000 0 31px, #b9d3ea 31px 32px); color: #22356e; font: 400 20px/32px "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; padding: 20px 20px 24px; } .paper.hand header { border: 0; margin: 0; padding: 0; } .paper.hand header b { font-size: 23px; font-weight: 400; } .paper.hand header span, .paper.hand td { font-size: 19px; line-height: 32px; } .paper.hand table { margin: 0; } .paper.hand td { border: 0; padding: 0; } .paper.hand .tot { font-size: 23px; line-height: 32px; font-weight: 400; } .paper.hand .sam { font: 13px/18px var(--font); }
+.smudge { position: relative; display: inline-block; } .smudge i { position: absolute; inset: 0; font-style: normal; } .smudge::after { content: ""; position: absolute; inset: 18% -18%; background: #22356e55; border-radius: 50%; filter: blur(3px); }
+.pick { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; } .opt { background: var(--bg); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; min-height: 72px; font-size: 15px; } .opt[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--blue); } .pick b { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* sales */
+.quick { display: grid; gap: 12px; margin-top: 14px; } #line { font-size: 20px; min-height: 58px; color: var(--ink); border: 0; } .hint { font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips button { min-height: 44px; padding: 4px 14px; border-radius: 22px; background: rgb(0 0 0 / .24); font-size: 15px; font-weight: 600; }
+.read { background: var(--bg); color: var(--ink); border-radius: 12px; padding: 18px; margin-top: 4px; display: grid; gap: 14px; } .read .opt { background: var(--soft); }
+.read .grid2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.owes li { display: grid; gap: 4px 16px; grid-template-columns: minmax(0, 1fr) auto; padding: 14px 0; align-items: start; } .owes strong { font-size: 18px; } .owes .amt { font-weight: 800; font-size: 18px; } .owes .btns { grid-column: 1 / -1; }
+
+/* ahead */
+.answer { font-size: clamp(36px, 8.5vw, 60px); font-weight: 800; line-height: 1.03; letter-spacing: -.025em; }
+.buy { display: grid; gap: 14px; } .buy label.f { color: #fff; } .buy input { border-color: transparent; } .hero .two.top0 { align-items: start; }
+.lev { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); } .lev output { font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; } .lev .f > span { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.gauge { position: relative; height: 22px; background: var(--soft2); border-radius: 4px; margin: 46px 0 50px; } .gauge u { position: absolute; left: 0; top: 0; bottom: 0; background: var(--sales); border-radius: 4px; } .gauge span { position: absolute; font-size: 14px; line-height: 1.25; white-space: nowrap; } .gauge span b { font-size: 16px; } .gauge em { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--ink); }
+
+/* reports */
+table.t { width: 100%; border-collapse: collapse; font-size: 16px; } .t th, .t td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; } .t th.n, .t td.n { text-align: right; padding-right: 0; padding-left: 12px; white-space: nowrap; } .t thead th { font-size: 14px; color: var(--mut); font-weight: 600; } .t .sum td, .t .sum th { font-weight: 800; border-bottom: 3px solid var(--ink); } .t .head th { padding-top: 18px; font-weight: 800; }
+.t tbody th { font-weight: 400; } .t .sum th { font-weight: 800; }
+.two { display: grid; gap: clamp(28px, 4vw, 56px); }
+
+/* windows */
+dialog { border: 0; padding: 0; color: var(--ink); background: var(--bg); width: min(620px, 100vw); max-width: 100vw; max-height: min(88vh, 88dvh); margin: auto auto 0; border-radius: 18px 18px 0 0; box-shadow: var(--shade); overflow: auto; overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(5 8 15 / .55); }
+dialog > .in { padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 16px; } dialog .seg { justify-self: start; } dialog header { display: flex; justify-content: space-between; align-items: start; gap: 12px; } dialog header h2 { padding-top: 7px; font-size: 24px; } .x { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--soft2); flex: none; }
+.qs { display: grid; gap: 8px; } .qs button { min-height: 48px; padding: 10px 16px; border-radius: 10px; background: var(--soft); font-weight: 600; } .qs button:hover { background: var(--soft2); } .reply { border-left: 0; background: var(--field); color: #fff; border-radius: 14px; padding: 18px; display: grid; gap: 10px; font-size: 18px; line-height: 1.45; } .reply .q { font-weight: 800; } .reply table { width: 100%; border-collapse: collapse; font-size: 16px; } .reply td { padding: 6px 0; border-bottom: 1px solid rgb(255 255 255 / .3); } .reply td.n { text-align: right; white-space: nowrap; padding-left: 12px; } .reply tr:last-child td { font-weight: 800; border: 0; }
+.biz { display: grid; gap: 8px; } .biz > li { display: flex; gap: 8px; } .biz .one { flex: 1; min-height: 60px; padding: 10px 16px; border-radius: 12px; background: var(--soft); display: grid; } .biz .one[aria-current] { box-shadow: inset 0 0 0 2.5px var(--blue); } .biz strong { font-size: 18px; } .biz .one, .biz li { min-width: 0; } .biz .one * { overflow-wrap: anywhere; }
+.toast { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: calc(100vw - 24px); background: var(--ink); color: var(--bg); border-radius: 12px; padding: 8px 8px 8px 18px; display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 1.35; box-shadow: var(--shade); } .toast button { min-height: 44px; padding: 0 14px; font-weight: 800; color: var(--amber); flex: none; } @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .toast button { color: #7a4b00; } } :root[data-theme=dark] .toast button { color: #7a4b00; } .toast:empty { display: none; } .toast p { padding-block: 8px; }
+footer { border-top: 1px solid var(--rule); color: var(--mut); font-size: 14.5px; } footer .wrap { padding-block: 22px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; align-items: center; }
+
+@media (max-width: 899px) {
+  #detail:not(.open) { display: none; }
+  #detail.open { position: fixed; inset: 0; z-index: 30; overflow: auto; padding: 8px max(16px, 4vw) calc(28px + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
+}
+@media (max-width: 619px) { .hero .two { gap: 18px; } .saved dl { grid-template-columns: 1fr 1fr; gap: 18px 16px; } .saved dd { font-size: 29px; } .saved dd span { display: block; } }
+@media (max-width: 420px) { .seg button { padding-inline: 11px; } .bars li { grid-template-columns: 104px minmax(0, 1fr); } .todo button { grid-template-columns: 40px minmax(0, 1fr) auto; } }
+@media (min-width: 620px) { dialog { margin: auto; border-radius: 18px; } dialog > .in { padding: 26px 28px 28px; } .pair { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); align-items: start; } }
+@media (min-width: 900px) {
+  body { padding-bottom: 0; }
+  .brand { display: flex; } .strip button { min-height: 36px; }
+  .top .wrap { min-height: 72px; } .who { border-left: 2px solid var(--rule); padding-left: 16px; margin-left: 4px; background: var(--bg); position: relative; z-index: 1; }
+  .ask { position: relative; z-index: 1; }
+  .rail { display: block; position: absolute; left: max(16px, 4vw); top: 0; width: 100vw; height: 138px; pointer-events: none; } .rail path { fill: none; stroke: var(--blue); stroke-width: 5; stroke-linejoin: round; }
+  .stops { position: relative; inset: auto; border: 0; background: none; z-index: 2; } .stops .wrap2 { max-width: 1240px; margin-inline: auto; padding-inline: max(16px, 4vw); } .stops ul { margin-left: 150px; } .stops ul::before { display: none; }
+  .stops button { height: 66px; font-size: 16px; }
+  .two { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .two.even { grid-template-columns: 1fr 1fr; } .hero .two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; }
+  .split { margin-top: 28px; display: grid; grid-template-columns: minmax(300px, 4fr) minmax(0, 8fr); gap: 44px; align-items: start; } .split .group:first-child { margin-top: 0; } #detail { position: sticky; top: 16px; } .back { display: none; }
+  .toast { bottom: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media print {
+  .strip, .top, .stops, footer, .noprint, .toast, dialog { display: none !important; } body { padding: 0; background: #fff; color: #000; } .two, .two.even { grid-template-columns: 1fr; } section.band { padding-block: 10px; } .printonly { display: block !important; }
+  body { zoom: .8; } table.t { break-inside: avoid; } .t th, .t td { padding-block: 5px; } h2 { break-after: avoid; } .why { text-decoration: none; border: 0; }
+}
+.printonly { display: none; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main" onclick="document.getElementById('main').focus();return false">Skip to the page</a>
+<div class="strip"><button type="button" data-do="about">Demo with made-up numbers. Sample day: Sunday, 20 December 2026. <u>What is real here?</u></button></div>
+<header class="top"><div class="wrap">
+  <svg class="rail" aria-hidden="true"><path d="M11 36V67.5L35 91.5H4000"/></svg>
+  <span class="brand"><i></i><span data-app>Peso Guard</span></span>
+  <button type="button" class="who" data-do="switch" aria-label="Change business"><span id="bizname"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <button type="button" class="ask" data-do="ask"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Ask</button>
+</div>
+<nav class="stops" aria-label="Main"><div class="wrap2"><ul>
+  <li><button type="button" data-do="tab" data-to="today"><i></i>Today</button></li>
+  <li><button type="button" data-do="tab" data-to="bills"><i></i>Bills<b id="badge" hidden></b></button></li>
+  <li><button type="button" data-do="tab" data-to="sales"><i></i>Sales</button></li>
+  <li><button type="button" data-do="tab" data-to="ahead"><i></i>Ahead</button></li>
+  <li><button type="button" data-do="tab" data-to="reports"><i></i>Reports</button></li>
+</ul></div></nav></header>
+<main id="main" tabindex="-1"></main>
+<footer><div class="wrap"><p><span data-app>Peso Guard</span> is a working name. ₱1,000 a month for each business. <span id="nosave" hidden>This browser is not saving your changes.</span></p><button type="button" class="lnk" data-do="switch">Change business or start over</button></div></footer>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" class="toast" role="status"></div>
+<noscript><p style="padding:24px">This demo needs JavaScript turned on.</p></noscript>
+<script>{
+'use strict';
+
+// Sample businesses. Everything here is made up. Amounts are in pesos; the engine turns them into centavos.
+// Month lists run from December 2025 (first) to December 2026 (last): 13 numbers.
+
+const APP = 'Peso Guard'; // working name: change it here and it changes everywhere
+const FEE = 1000;         // pesos a month, per business
+// Yearly sales where VAT registration usually starts. From the BIR's Revenue Regulations No. 3-2024,
+// which also says the amount is adjusted every three years. Check the current one before a real launch.
+const VAT_LINE = 3000000;
+
+// Words that point to a kind of cost. The first kind this business has is used.
+const COST_WORDS = [
+  ['Rent', /\brent|renta|\bupa\b|abang/i], ['Staff pay', /staff|salary|wage|payroll|sweldo|sahod/i], ['Electricity', /electric|power bill|kuryente|koryente|meralco|davao light|veco\b/i],
+  ['Drinks stock', /(bought|buy|palit|bili).*(water|drink|tubig|juice|soda)/i], ['Water', /water|tubig|dcwd|maynilad/i], ['Internet', /internet|wi-?fi|fiber|pldt|converge/i], ['Protein stock', /protein|whey|creatine/i],
+  ['Coffee beans', /beans/i], ['Milk', /milk|gatas/i], ['Cups and packaging', /\bcups?\b|\blids?\b|packag|straw/i], ['Rice to sell', /\brice\b|bigas|bugas/i],
+  ['Food supplies', /market|egg|itlog|vegetable|gulay|meat|karne|bread|flour|sugar/i], ['Groceries to sell', /grocer|canned|egg|itlog|noodle|cooking oil/i],
+  ['Cleaning and laundry', /clean|soap|sabon|laundry|towel/i], ['Cleaning', /clean|soap|sabon/i], ['Repairs', /repair|\bfix|labor/i], ['Online ads', /\bads?\b|boost/i],
+  ['Transport', /\bgas\b|gasoline|fuel|truck|delivery|\bfare\b|pamasahe/i]
+];
+
+const TYPES = {
+  gym: {
+    label: 'Gym', name: 'Sample Gym', seed: 11, open: 120000, cushion: 60000, draw: 20000,
+    buy: { item: 'treadmill', price: 85000 }, sells: /member|walk-?in|day ?pass/i,
+    grow: [.9, 1.0, .93, .92, .92, .92, .94, .97, .99, 1.02, 1.05, 1.07, 1.1],
+    sales: [
+      { cat: 'Memberships', base: 4050, step: 100, gcash: .6, payday: 1.5, wk: [.6, 1.3, 1.1, 1, 1, 1.05, .95], words: /member|monthly|buwanan|bulanan/i },
+      { cat: 'Walk-ins', base: 1950, step: 80, gcash: .35, payday: 1, wk: [.8, 1.1, 1, 1, 1, 1.1, 1], words: /walk|day ?pass|arawan|adlaw/i },
+      { cat: 'Drinks and protein', base: 1400, step: 5, gcash: .4, payday: 1.1, wk: [.8, 1.1, 1, 1, 1, 1.1, 1], words: /drink|water|tubig|protein|shake|supplement|juice|soda|whey|creatine/i }
+    ],
+    credit: [
+      { d: '2026-07-08', who: 'Office group', what: '12 memberships', amt: 14400, due: 15, got: '2026-07-29' },
+      { d: '2026-09-08', who: 'Office group', what: '12 memberships', amt: 14400, due: 15, got: '2026-10-02' },
+      { d: '2026-11-08', who: 'Office group', what: '12 memberships', amt: 14400, due: 15 },
+      { d: '2026-11-28', who: 'Basketball team', what: 'team training', amt: 6000, due: 10 },
+      { d: '2026-12-14', who: 'Zumba teacher', what: 'hall rent', amt: 4500, due: 10 }
+    ],
+    costs: [
+      { cat: 'Rent', sup: 'Building owner', fixed: 1, once: 1, days: [1], amt: 42000, due: 4, pay: 3, how: 'bank' },
+      { cat: 'Staff pay', sup: 'Staff', fixed: 1, days: [15, 31], amt: 31000, due: 0, pay: 0, how: 'cash' },
+      { cat: 'Electricity', sup: 'Electric company', fixed: 1, once: 1, days: [10], amt: [21800, 21400, 22600, 25100, 27300, 27900, 25600, 24100, 23800, 23500, 24200, 24000, 0], due: 14, pay: 12, how: 'bank', dec: [] },
+      { cat: 'Water', sup: 'Water company', fixed: 1, once: 1, days: [14], amt: [2580, 2610, 2540, 2720, 2790, 2810, 2660, 2640, 2600, 2650, 2690, 2640, 3420], due: 14, pay: 12, how: 'cash' },
+      { cat: 'Internet', sup: 'Internet provider', fixed: 1, once: 1, days: [16], amt: 2099, due: 17, pay: 15, how: 'gcash', dec: [] },
+      { cat: 'Drinks stock', sup: 'Drinks supplier', days: [2, 10, 19], amt: 6840, due: 14, pay: 12, how: 'gcash', dec: [0, 1] },
+      { cat: 'Protein stock', sup: 'Protein supplier', days: [18], amt: [23400, 25200, 24600, 22800, 23100, 23700, 24300, 24900, 25200, 24600, 25500, 25800, 0], due: 14, pay: 12, how: 'bank', dec: [] },
+      { cat: 'Cleaning and laundry', sup: 'Cleaning supplier', fixed: 1, days: [9], amt: 4860, due: 14, pay: 12, how: 'gcash', no: 'CS-5518' },
+      { cat: 'Cleaning and laundry', sup: 'Towel laundry', fixed: 1, days: [20], amt: [2980, 3060, 3020, 3110, 3090, 3140, 3080, 3120, 3150, 3100, 3160, 3140, 0], due: 7, pay: 5, how: 'cash', dec: [] },
+      { cat: 'Repairs', sup: 'Repair shop', fixed: 1, days: [17], amt: [0, 2400, 0, 1800, 3600, 0, 2900, 0, 1500, 3800, 0, 2600, 0], due: 0, pay: 0, how: 'cash', dec: [] },
+      { cat: 'Online ads', sup: 'Online ads', fixed: 1, once: 1, days: [3], amt: 3500, due: 0, pay: 0, how: 'gcash' }
+    ],
+    missing: { cat: 'Electricity', by: 12, word: 'electricity' },
+    inbox: [
+      { id: 'i1', flag: 'held', from: 'billing@proteln-supplier.example', usual: 'billing@protein-supplier.example', subject: 'Invoice PS-2291, due in 3 days', got: '2026-12-18',
+        sup: 'Protein supplier', no: 'PS-2291', d: '2026-12-18', due: '2026-12-21', cat: 'Protein stock', amt: 28500, payto: 'GCash ending 7781', oldpay: 'bank account ending 4402',
+        lines: [['Whey protein, 2 lb', 10, 2100], ['Creatine, 300 g', 10, 750]], note: 'New payment details. Please pay today to keep your price.' },
+      { id: 'i2', flag: 'dup', from: 'orders@cleaning-supplier.example', subject: 'Your invoice CS-5518', got: '2026-12-17',
+        sup: 'Cleaning supplier', no: 'CS-5518', d: '2026-12-09', due: '2026-12-23', cat: 'Cleaning and laundry', amt: 4860, payto: 'GCash ending 0318',
+        lines: [['Floor cleaner, gallon', 6, 410], ['Disinfectant spray', 12, 200]] },
+      { id: 'i3', flag: 'up', from: 'sales@drinks-supplier.example', subject: 'Delivery receipt DS-0873', got: '2026-12-19',
+        sup: 'Drinks supplier', no: 'DS-0873', d: '2026-12-19', due: '2027-01-02', cat: 'Drinks stock', amt: 7920, payto: 'GCash ending 2046',
+        lines: [['Bottled water, case of 24', 24, 330]], old: 285, qty: 24, perMonth: 72, unit: 'cases', what: 'Bottled water' },
+      { id: 'i4', flag: 'unclear', from: 'Photo from your phone', subject: 'Handwritten receipt', got: '2026-12-17', hand: 1, paid: 'cash',
+        sup: 'Repair shop', no: '0417', d: '2026-12-17', due: '2026-12-17', cat: 'Repairs', amt: 1350, alt: 1850, payto: 'Already paid in cash',
+        lines: [['Belt grease and parts', 1, 850], ['Labor', 1, 500]] },
+      { id: 'i5', flag: 'ready', from: 'ebill@internet-provider.example', subject: 'Your December bill', got: '2026-12-16',
+        sup: 'Internet provider', no: '6610-12', d: '2026-12-16', due: '2027-01-02', cat: 'Internet', amt: 2099, payto: 'GCash biller 6610',
+        lines: [['Fiber plan, December', 1, 2099]] },
+      { id: 'i6', flag: 'skip', from: 'news@gym-mats.example', subject: 'Holiday sale on gym mats', got: '2026-12-15', why: 'This is an advert, not a bill.' },
+      { id: 'i7', flag: 'ready', late: 1, from: 'hello@towel-laundry.example', subject: 'Towels, December', got: '2026-12-20',
+        sup: 'Towel laundry', no: 'TL-112', d: '2026-12-20', due: '2026-12-27', cat: 'Cleaning and laundry', amt: 3180, payto: 'Cash on pickup',
+        lines: [['Towel wash, per kilo', 53, 60]] }
+    ]
+  },
+
+  cafe: {
+    label: 'Café or eatery', name: 'Sample Café', seed: 23, open: 112000, cushion: 50000, draw: 17500,
+    buy: { item: 'coffee grinder', price: 30000 }, sells: /latte|americano|cappuccino|frappe|brewed/i,
+    grow: [1.04, .95, .97, .98, 1.0, .99, .96, .97, .98, 1.0, 1.01, 1.02, 1.05],
+    sales: [
+      { cat: 'Coffee and drinks', base: 3700, step: 5, gcash: .45, payday: 1.15, wk: [1.2, .9, .9, .95, 1, 1.1, 1.25], words: /coffee|kape|drink|latte|\btea\b|milk ?tea|americano|cappuccino|mocha|frappe|brewed|juice|shake|soda/i },
+      { cat: 'Food', base: 1650, step: 5, gcash: .4, payday: 1.15, wk: [1.25, .9, .9, .95, 1, 1.1, 1.2], words: /\bfood\b|pagkain|pagkaon|cake|bread|tinapay|rice|lunch|breakfast|dinner|meal|silog|pastr|snack|sandwich|burger|pasta|pizza|cookie|donut|\brolls?\b|fries|egg/i },
+      { cat: 'Delivery apps', base: 950, step: 5, how: 'bank', payday: 1.05, wk: [1.2, .95, .95, .95, 1, 1.1, 1.2], words: /deliver|\bapps?\b|rider|\bgrab|panda/i }
+    ],
+    credit: [
+      { d: '2026-08-30', who: 'Office upstairs', what: 'coffee for meetings', amt: 5200, due: 10, got: '2026-09-12' },
+      { d: '2026-10-31', who: 'Office upstairs', what: 'coffee for meetings', amt: 5600, due: 10, got: '2026-11-16' },
+      { d: '2026-11-21', who: 'Wedding couple', what: 'coffee cart', amt: 15000, due: 14 },
+      { d: '2026-11-30', who: 'Office upstairs', what: 'coffee for meetings', amt: 5400, due: 10 },
+      { d: '2026-12-16', who: 'Church group', what: 'breakfast trays', amt: 3600, due: 10 }
+    ],
+    costs: [
+      { cat: 'Rent', sup: 'Building owner', fixed: 1, once: 1, days: [1], amt: 28000, due: 4, pay: 3, how: 'bank' },
+      { cat: 'Staff pay', sup: 'Staff', fixed: 1, days: [15, 31], amt: 24500, due: 0, pay: 0, how: 'cash' },
+      { cat: 'Electricity', sup: 'Electric company', fixed: 1, once: 1, days: [9], amt: [12900, 12700, 13200, 14300, 15100, 15400, 14600, 14000, 13800, 13700, 13900, 13800, 0], due: 14, pay: 12, how: 'bank', dec: [] },
+      { cat: 'Water', sup: 'Water company', fixed: 1, once: 1, days: [14], amt: [1820, 1790, 1810, 1880, 1930, 1950, 1870, 1840, 1830, 1860, 1850, 1840, 2290], due: 14, pay: 12, how: 'cash' },
+      { cat: 'Internet', sup: 'Internet provider', fixed: 1, once: 1, days: [16], amt: 1699, due: 17, pay: 15, how: 'gcash', dec: [] },
+      { cat: 'Milk', sup: 'Milk supplier', days: [5, 12, 19, 26], amt: 5880, due: 14, pay: 10, how: 'gcash', dec: [0, 1] },
+      { cat: 'Coffee beans', sup: 'Coffee bean supplier', days: [18], amt: [22400, 21600, 21600, 22400, 22400, 22400, 21600, 21600, 22400, 22400, 23200, 23200, 0], due: 14, pay: 12, how: 'bank', dec: [] },
+      { cat: 'Food supplies', sup: 'Public market', days: [6, 13, 20, 27], amt: [5100, 4900, 4950, 5000, 5050, 5100, 4900, 4950, 5000, 5100, 5150, 5200, 5300], due: 0, pay: 0, how: 'cash', dec: [0, 1] },
+      { cat: 'Cups and packaging', sup: 'Packaging supplier', days: [9], amt: 5640, due: 14, pay: 12, how: 'gcash', no: 'PK-3307' },
+      { cat: 'Cleaning', sup: 'Cleaning supplier', fixed: 1, once: 1, days: [11], amt: 2250, due: 0, pay: 0, how: 'cash' },
+      { cat: 'Repairs', sup: 'Repair shop', fixed: 1, days: [17], amt: [0, 0, 1800, 0, 2600, 0, 0, 1500, 0, 1900, 0, 1400, 0], due: 0, pay: 0, how: 'cash' },
+      { cat: 'Online ads', sup: 'Online ads', fixed: 1, once: 1, days: [3], amt: 2000, due: 0, pay: 0, how: 'gcash' }
+    ],
+    missing: { cat: 'Electricity', by: 11, word: 'electricity' },
+    inbox: [
+      { id: 'i1', flag: 'held', from: 'accounts@coffee-bean-suppller.example', usual: 'accounts@coffee-bean-supplier.example', subject: 'Invoice CB-1184, new account', got: '2026-12-18',
+        sup: 'Coffee bean supplier', no: 'CB-1184', d: '2026-12-18', due: '2026-12-21', cat: 'Coffee beans', amt: 24000, payto: 'GCash ending 9153', oldpay: 'bank account ending 6620',
+        lines: [['House blend, 1 kg', 30, 800]], note: 'We changed our account. Please pay today.' },
+      { id: 'i2', flag: 'dup', from: 'orders@packaging-supplier.example', subject: 'Invoice PK-3307', got: '2026-12-16',
+        sup: 'Packaging supplier', no: 'PK-3307', d: '2026-12-09', due: '2026-12-23', cat: 'Cups and packaging', amt: 5640, payto: 'GCash ending 4410',
+        lines: [['Paper cups, 12 oz, box', 4, 960], ['Lids, box', 4, 450]] },
+      { id: 'i3', flag: 'up', from: 'sales@milk-supplier.example', subject: 'Delivery receipt MK-2205', got: '2026-12-19',
+        sup: 'Milk supplier', no: 'MK-2205', d: '2026-12-19', due: '2027-01-02', cat: 'Milk', amt: 6720, payto: 'GCash ending 7702',
+        lines: [['Fresh milk, 1 litre', 60, 112]], old: 98, qty: 60, perMonth: 240, unit: 'litres', what: 'Fresh milk' },
+      { id: 'i4', flag: 'unclear', from: 'Photo from your phone', subject: 'Market receipt', got: '2026-12-20', hand: 1, paid: 'cash',
+        sup: 'Public market', no: '0092', d: '2026-12-20', due: '2026-12-20', cat: 'Food supplies', amt: 4220, alt: 4720, payto: 'Already paid in cash',
+        lines: [['Eggs, trays', 8, 240], ['Vegetables', 1, 2300]] },
+      { id: 'i5', flag: 'ready', from: 'ebill@internet-provider.example', subject: 'Your December bill', got: '2026-12-16',
+        sup: 'Internet provider', no: '2207-12', d: '2026-12-16', due: '2027-01-02', cat: 'Internet', amt: 1699, payto: 'GCash biller 2207',
+        lines: [['Fiber plan, December', 1, 1699]] },
+      { id: 'i6', flag: 'skip', from: 'promo@cafe-chairs.example', subject: 'New chairs for your café', got: '2026-12-14', why: 'This is an advert, not a bill.' },
+      { id: 'i7', flag: 'ready', late: 1, from: 'hello@pastry-kitchen.example', subject: 'Pastries, 20 December', got: '2026-12-20',
+        sup: 'Pastry kitchen', no: 'PT-61', d: '2026-12-20', due: '2026-12-27', cat: 'Food supplies', amt: 3150, payto: 'GCash ending 5524',
+        lines: [['Cheese rolls', 45, 40], ['Banana bread, loaf', 9, 150]] }
+    ]
+  },
+
+  store: {
+    label: 'Store or shop', name: 'Sample Store', seed: 37, open: 18000, cushion: 40000, draw: 9500,
+    buy: { item: 'freezer', price: 38000 }, sells: /counter|bulk order/i,
+    grow: [1.08, .95, .96, .98, .99, 1.0, .97, .98, .99, 1.0, 1.02, 1.03, 1.07],
+    sales: [
+      { cat: 'Counter sales', base: 5050, step: 1, gcash: .3, payday: 1.25, wk: [1.15, .95, .95, .95, 1, 1.05, 1.15], words: /counter|store|tinda/i },
+      { cat: 'Bulk orders', base: 1170, step: 50, gcash: .5, payday: 1.2, wk: [.6, 1.1, 1, 1, 1.1, 1.2, 1], words: /bulk|wholesale|pakyaw/i }
+    ],
+    credit: [
+      { d: '2026-09-18', who: 'Nearby eatery', what: 'rice and oil', amt: 7200, due: 14, got: '2026-10-05' },
+      { d: '2026-11-18', who: 'Nearby eatery', what: 'rice and oil', amt: 7600, due: 14 },
+      { d: '2026-12-05', who: 'Village office', what: 'event snacks', amt: 3850, due: 10 },
+      { d: '2026-12-15', who: 'Tricycle group', what: 'bottled water', amt: 1900, due: 10 }
+    ],
+    costs: [
+      { cat: 'Rent', sup: 'Building owner', fixed: 1, once: 1, days: [1], amt: 14000, due: 4, pay: 3, how: 'cash' },
+      { cat: 'Staff pay', sup: 'Staff', fixed: 1, days: [15, 31], amt: 13000, due: 0, pay: 0, how: 'cash' },
+      { cat: 'Electricity', sup: 'Electric company', fixed: 1, once: 1, days: [10], amt: [6700, 6500, 6600, 7100, 7500, 7700, 7300, 7000, 6900, 6900, 7000, 6900, 0], due: 14, pay: 12, how: 'bank', dec: [] },
+      { cat: 'Internet', sup: 'Internet provider', fixed: 1, once: 1, days: [16], amt: 1499, due: 17, pay: 15, how: 'gcash', dec: [] },
+      { cat: 'Groceries to sell', sup: 'Grocery wholesaler', days: [4, 11, 18, 25], amt: [28600, 26200, 26000, 26400, 26600, 26800, 26200, 26600, 26800, 27000, 27400, 27600, 28200], due: 14, pay: 12, how: 'bank', dec: [0, 1] },
+      { cat: 'Rice to sell', sup: 'Rice supplier', days: [7], amt: 18000, due: 14, pay: 12, how: 'gcash', no: 'RC-0764' },
+      { cat: 'Transport', sup: 'Delivery truck', fixed: 1, days: [12], amt: 3600, due: 0, pay: 0, how: 'cash' },
+      { cat: 'Repairs', sup: 'Repair shop', fixed: 1, days: [17], amt: [0, 1200, 0, 0, 1900, 0, 900, 0, 0, 1600, 0, 1100, 0], due: 0, pay: 0, how: 'cash', dec: [] }
+    ],
+    missing: { cat: 'Electricity', by: 12, word: 'electricity' },
+    inbox: [
+      { id: 'i1', flag: 'held', from: 'billing@grocery-wholesa1er.example', usual: 'billing@grocery-wholesaler.example', subject: 'Invoice GW-9042, pay to new account', got: '2026-12-18',
+        sup: 'Grocery wholesaler', no: 'GW-9042', d: '2026-12-18', due: '2026-12-21', cat: 'Groceries to sell', amt: 27600, payto: 'GCash ending 3367', oldpay: 'bank account ending 1195',
+        lines: [['Canned goods, case', 18, 1150], ['Cooking oil, case', 5, 1380]], note: 'Our bank is under audit. Please use this GCash number.' },
+      { id: 'i2', flag: 'dup', from: 'orders@rice-supplier.example', subject: 'Invoice RC-0764', got: '2026-12-17',
+        sup: 'Rice supplier', no: 'RC-0764', d: '2026-12-07', due: '2026-12-21', cat: 'Rice to sell', amt: 18000, payto: 'GCash ending 8830',
+        lines: [['Rice, 25 kg sack', 15, 1200]] },
+      { id: 'i3', flag: 'up', from: 'sales@egg-farm.example', subject: 'Delivery receipt EG-310', got: '2026-12-19',
+        sup: 'Egg farm', no: 'EG-310', d: '2026-12-19', due: '2026-12-26', cat: 'Groceries to sell', amt: 5200, payto: 'GCash ending 6001',
+        lines: [['Eggs, tray of 30', 20, 260]], old: 230, qty: 20, perMonth: 80, unit: 'trays', what: 'Eggs' },
+      { id: 'i4', flag: 'unclear', from: 'Photo from your phone', subject: 'Handwritten receipt', got: '2026-12-17', hand: 1, paid: 'cash',
+        sup: 'Repair shop', no: '0233', d: '2026-12-17', due: '2026-12-17', cat: 'Repairs', amt: 1150, alt: 1750, payto: 'Already paid in cash',
+        lines: [['Light and wiring', 1, 650], ['Labor', 1, 500]] },
+      { id: 'i5', flag: 'ready', from: 'ebill@internet-provider.example', subject: 'Your December bill', got: '2026-12-16',
+        sup: 'Internet provider', no: '9031-12', d: '2026-12-16', due: '2027-01-02', cat: 'Internet', amt: 1499, payto: 'GCash biller 9031',
+        lines: [['Fiber plan, December', 1, 1499]] },
+      { id: 'i6', flag: 'skip', from: 'deals@shelving.example', subject: 'Shelves at half price', got: '2026-12-14', why: 'This is an advert, not a bill.' },
+      { id: 'i7', flag: 'ready', late: 1, from: 'hello@ice-supplier.example', subject: 'Ice, December', got: '2026-12-20',
+        sup: 'Ice supplier', no: 'IC-88', d: '2026-12-20', due: '2026-12-27', cat: 'Groceries to sell', amt: 1680, payto: 'Cash on delivery',
+        lines: [['Tube ice, bag', 42, 40]] }
+    ]
+  },
+
+  empty: {
+    label: 'Something else (start empty)', name: 'My business', seed: 1, open: 0, cushion: 10000, draw: 0,
+    buy: { item: 'new machine', price: 20000 },
+    grow: Array(13).fill(1), credit: [], inbox: [],
+    sales: [{ cat: 'Sales', base: 0, step: 1, words: /./ }],
+    costs: [
+      { cat: 'Rent', sup: 'Building owner', fixed: 1, once: 1, days: [1], amt: 0, due: 0, pay: 0 },
+      { cat: 'Staff pay', sup: 'Staff', fixed: 1, days: [15, 31], amt: 0, due: 0, pay: 0 },
+      { cat: 'Stock', sup: 'Supplier', days: [10], amt: 0, due: 0, pay: 0 },
+      { cat: 'Other costs', sup: 'Other', fixed: 1, days: [20], amt: 0, due: 0, pay: 0 }
+    ]
+  }
+};
+
+
+
+
+// The money rules. No screen code in here. All amounts are whole centavos.
+// 1. A sale counts on its day. Cash moves only when it is paid.
+// 2. An approved bill is a cost on its bill date. Paying it later moves cash, and is not a second cost.
+// 3. Held, repeated and unapproved bills never touch the totals.
+// 4. Money the owner takes home lowers cash. It is not a cost.
+// 5. Money customers owe is not counted in the days ahead until it comes.
+
+
+
+const TODAY = '2026-12-20', NOW = '2026-12', HORIZON = '2027-06', FIRST = '2025-12-01';
+const MAX = 1e9; // 10 million pesos, in centavos: anything above is treated as a typing slip
+
+const p2 = n => String(n).padStart(2, '0');
+const dn = s => Math.round(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5);
+const ds = n => { const t = new Date(n * 864e5); return t.getUTCFullYear() + '-' + p2(t.getUTCMonth() + 1) + '-' + p2(t.getUTCDate()); };
+const addM = (m, k) => { const t = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + k, 1)); return t.getUTCFullYear() + '-' + p2(t.getUTCMonth() + 1); };
+const dim = m => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate();
+const onDay = (m, d) => m + '-' + p2(Math.min(d, dim(m)));
+const validDate = s => /^\d{4}-\d\d-\d\d$/.test(s) && ds(dn(s)) === s;
+const T0 = dn(TODAY);
+const sum = (a, f = x => x) => a.reduce((t, x) => t + f(x), 0);
+
+function rng(seed) {
+  return () => {
+    seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// ---------- sample history, the same every time ----------
+const baseCache = {};
+function base(type) {
+  if (baseCache[type]) return baseCache[type];
+  const t = TYPES[type], r = rng(t.seed), sales = [], bills = [], pays = [], gots = [], draws = [];
+  const months = Array.from({ length: 13 }, (_, i) => addM('2025-12', i));
+
+  for (let n = dn('2025-12-01'); n <= T0; n++) {
+    const d = ds(n), mi = months.indexOf(d.slice(0, 7)), day = +d.slice(8), dow = new Date(n * 864e5).getUTCDay();
+    for (const c of t.sales) {
+      if (!c.base) continue;
+      const pay = (day === 15 || day === 16 || day === 30 || day === 1) ? c.payday : 1;
+      const x = c.base * t.grow[mi] * c.wk[dow] * pay * (.8 + r() * .4);
+      const amt = Math.round(x / c.step) * c.step * 100;
+      const how = c.how || (r() < c.gcash ? 'gcash' : 'cash');
+      if (amt > 0) sales.push({ id: 's' + sales.length, d, cat: c.cat, amt, how });
+    }
+  }
+  t.credit.forEach((c, i) => {
+    const id = 'k' + i, cat = t.sales[0].cat;
+    sales.push({ id, d: c.d, cat, amt: c.amt * 100, how: 'credit', who: c.who, what: c.what, due: ds(dn(c.d) + c.due) });
+    if (c.got) gots.push({ id: 'g' + i, d: c.got, sale: id, amt: c.amt * 100, how: 'bank' });
+  });
+  t.costs.forEach(c => months.forEach((m, mi) => c.days.forEach((day, k) => {
+    if (m === NOW && c.dec && !c.dec.includes(k)) return;
+    const d = onDay(m, day), pesos = Array.isArray(c.amt) ? c.amt[mi] : c.amt;
+    if (!pesos || dn(d) > T0) return;
+    const id = 'b' + bills.length, due = ds(dn(d) + c.due), paid = ds(dn(d) + c.pay);
+    bills.push({ id, d, due, sup: c.sup, cat: c.cat, amt: pesos * 100, no: m === NOW && c.no || '', src: 'history' });
+    if (dn(paid) <= T0) pays.push({ id: 'p' + pays.length, d: paid, bill: id, amt: pesos * 100, how: c.how });
+  })));
+  if (t.draw) months.forEach(m => [15, 31].forEach(day => {
+    const d = onDay(m, day);
+    if (dn(d) <= T0) draws.push({ id: 'w' + draws.length, d, amt: t.draw * 100 });
+  }));
+  return baseCache[type] = { sales, bills, pays, gots, draws };
+}
+
+// ---------- the owner's actions, replayed on top of the sample history ----------
+function derive(biz) {
+  const t = TYPES[biz.type], b = base(biz.type);
+  const k = { type: biz.type, t, name: biz.name, cushion: biz.cushion ?? t.cushion * 100, open: t.open * 100,
+    sales: b.sales.slice(), bills: b.bills.slice(), pays: b.pays.slice(), gots: b.gots.slice(), draws: b.draws.slice(),
+    inbox: t.inbox.map(i => ({ ...i, st: i.late ? 'away' : i.flag })), fetched: false, priceUp: [], stopped: [], kept: [] };
+  const find = id => k.inbox.find(i => i.id === id);
+
+  for (const a of biz.log) {
+    const i = a.i && find(a.i);
+    if (a.a === 'fetch') { k.fetched = true; k.inbox.forEach(x => { if (x.st === 'away') { x.st = x.flag; x.fresh = true; } }); }
+    else if (a.a === 'ok') {
+      i.st = 'ok'; i.bill = a.id;
+      k.bills.push({ id: a.id, ...a.f, src: i.hand ? 'photo' : 'email', box: i.id, added: true });
+      if (i.paid) k.pays.push({ id: a.id + 'p', d: a.f.d, bill: a.id, amt: a.f.amt, how: i.paid, added: true });
+      if (i.old && a.f.amt > i.old * i.qty * 100) k.priceUp.push({ cat: a.f.cat, amt: Math.round((a.f.amt / i.qty - i.old * 100) * i.perMonth), i });
+    }
+    else if (a.a === 'fake') { i.st = 'fake'; k.stopped.push({ d: a.d, what: 'Fake invoice, ' + i.sup + ' ' + i.no, amt: i.amt * 100 }); }
+    else if (a.a === 'real') { i.st = 'ready'; i.checked = true; }
+    else if (a.a === 'kept') { i.st = 'ready'; i.agreed = i.old * i.qty; k.kept.push({ what: i.what, sup: i.sup, amt: Math.round((i.amt / i.qty - i.old) * i.perMonth * 100) }); } // the supplier went back to the old price
+    else if (a.a === 'dup') { i.st = 'dropped'; k.stopped.push({ d: a.d, what: 'Sent twice, ' + i.sup + ' ' + i.no, amt: i.amt * 100 }); }
+    else if (a.a === 'notdup') { i.st = 'ready'; i.checked = true; }
+    else if (a.a === 'bill') {
+      k.bills.push({ id: a.id, ...a.f, src: 'typed', added: true });
+      if (a.paid) k.pays.push({ id: a.id + 'p', d: a.f.d, bill: a.id, amt: a.f.amt, how: a.paid, added: true });
+    }
+    else if (a.a === 'pay') k.pays.push({ id: a.id, d: a.d, bill: a.b, amt: a.amt, how: a.how, added: true });
+    else if (a.a === 'sale') k.sales.push({ id: a.id, d: a.d, cat: a.cat, amt: a.amt, how: a.how, who: a.who, what: a.what, due: a.due, added: true });
+    else if (a.a === 'got') k.gots.push({ id: a.id, d: a.d, sale: a.s, amt: a.amt, how: a.how, added: true });
+    else if (a.a === 'draw') k.draws.push({ id: a.id, d: a.d, amt: a.amt, added: true });
+  }
+
+  const paid = {}, got = {};
+  k.pays.forEach(p => paid[p.bill] = (paid[p.bill] || 0) + p.amt);
+  k.gots.forEach(g => got[g.sale] = (got[g.sale] || 0) + g.amt);
+  k.unpaid = k.bills.map(x => ({ ...x, left: x.amt - (paid[x.id] || 0) })).filter(x => x.left > 0).sort((x, y) => x.due < y.due ? -1 : x.due > y.due ? 1 : 0);
+  k.debts = k.sales.filter(s => s.how === 'credit').map(s => ({ ...s, left: s.amt - (got[s.id] || 0) })).filter(s => s.left > 0).sort((x, y) => x.due < y.due ? -1 : x.due > y.due ? 1 : 0);
+
+  const upto = (list, d) => list.filter(x => x.d <= d), amt = x => x.amt;
+  k.cashAt = d => k.open + sum(upto(k.sales, d).filter(s => s.how !== 'credit'), amt) + sum(upto(k.gots, d), amt) - sum(upto(k.pays, d), amt) - sum(upto(k.draws, d), amt);
+  k.owedAt = d => sum(upto(k.sales, d).filter(s => s.how === 'credit'), amt) - sum(upto(k.gots, d), amt);
+  k.oweAt = d => sum(upto(k.bills, d), amt) - sum(upto(k.pays, d), amt);
+  k.cash = k.cashAt(TODAY);
+  k.inM = (list, m) => list.filter(x => x.d.slice(0, 7) === m);
+  k.salesIn = (m, cat) => sum(k.inM(k.sales, m).filter(s => !cat || s.cat === cat), amt);
+  k.costsIn = (m, cat) => sum(k.inM(k.bills, m).filter(s => !cat || s.cat === cat), amt);
+  k.drawsIn = m => sum(k.inM(k.draws, m), amt);
+
+  // what is usual: the last three full months
+  const last3 = [1, 2, 3].map(x => addM(NOW, -x));
+  const sales3 = sum(last3, m => k.salesIn(m));
+  const known = t.costs.reduce((m, c) => (m[c.cat] = m[c.cat] || { cat: c.cat, fixed: !!c.fixed, once: !!c.once, days: [] }, m[c.cat].days.push(...c.days.map(d => d + (c.pay || 0))), m), {});
+  k.bills.forEach(x => { if (!known[x.cat]) known[x.cat] = { cat: x.cat, fixed: true, once: false, days: [20] }; });
+  k.cats = Object.values(known).map(c => {
+    const three = sum(last3, m => k.costsIn(m, c.cat));
+    return { ...c, usual: Math.round(three / 3), share: !c.fixed && sales3 ? three / sales3 : 0 };
+  });
+  k.usualDraw = Math.round(sum(last3, m => k.drawsIn(m)) / 3);
+
+  // the usual pace of sales
+  const first = k.sales.length ? Math.min(...k.sales.map(s => dn(s.d))) : T0;
+  const span = n => Math.max(1, Math.min(n, T0 - first + 1));
+  k.paceDays = span(90);
+  k.pace = sum(k.sales.filter(s => dn(s.d) > T0 - k.paceDays), amt) / k.paceDays;
+  k.decPace = k.salesIn(NOW) / span(+TODAY.slice(8));
+  k.year = sum(k.sales.filter(s => s.d > '2025-12-20'), amt);
+  return k;
+}
+
+// ---------- what comes next ----------
+// Splits a total over n days so the days always add back to the total.
+const spread = (total, n) => Array.from({ length: n }, (_, i) => Math.round(total * (i + 1) / n) - Math.round(total * i / n));
+
+function forecast(k, o = {}) {
+  const mult = o.mult ?? 1, grow = o.grow || 0, extra = o.extra || 0, draw = o.draw ?? k.usualDraw;
+  const until = o.until || HORIZON, end = dn(until + '-' + dim(until)), size = end - T0 + 1, flow = new Array(size).fill(0);
+  const moves = []; // every expected payment in or out, so any day ahead can be explained
+  const put = (d, x, t, sale) => { const n = Math.max(1, dn(d) - T0); if (n < size && x) { flow[n] += x; moves.push({ n: T0 + n, t, x, sale: !!sale }); } };
+  const parts = (total, n) => spread(total, n);
+  const months = [];
+  let later = 0; // unpaid bills due after the last month shown
+
+  k.unpaid.forEach(b => { if (dn(b.due) > end) later += b.left; else put(b.due, -b.left, b.sup); });
+
+  for (let mi = 0, m = NOW; m <= until; m = addM(m, 1), mi++) {
+    const now = m === NOW, from = now ? +TODAY.slice(8) : 0, n = dim(m) - from;
+    const ahead = Math.round(now ? k.decPace * n * mult : k.pace * n * mult * (1 + grow) ** mi);
+    parts(ahead, n).forEach((x, i) => put(onDay(m, from + i + 1), x, 'Sales', true));
+    const sales = (now ? k.salesIn(m) : 0) + ahead, est = {};
+    let costs = now ? k.costsIn(m) : 0;
+    for (const c of k.cats) {
+      const had = now ? k.costsIn(m, c.cat) : 0;
+      const target = c.fixed ? c.usual : Math.round(c.share * sales);
+      let x = c.once && had ? 0 : Math.max(0, target - had);
+      if (!now) x += sum(k.priceUp.filter(p => p.cat === c.cat), p => p.amt);
+      if (!x) continue;
+      est[c.cat] = x; costs += x;
+      const days = [...new Set(c.days.map(d => Math.min(d, dim(m))))].filter(d => d > from);
+      parts(x, Math.max(1, days.length)).forEach((y, i) => put(onDay(m, days[i] || 31), -y, c.cat));
+    }
+    if (!now && extra) { costs += extra; est['New monthly cost'] = extra; put(onDay(m, 15), -extra, 'New monthly cost'); }
+    const home = now ? Math.max(0, draw - k.drawsIn(m)) : draw;
+    if (now) put(onDay(m, 31), -home, 'You take home'); else parts(home, 2).forEach((x, i) => put(onDay(m, i ? 31 : 15), -x, 'You take home'));
+    months.push({ m, sales, ahead, costs, est, profit: sales - costs, home });
+  }
+
+  const days = []; let c = k.cash;
+  flow.forEach((x, i) => { c += x; days.push({ n: T0 + i, cash: c }); });
+  months.forEach(x => {
+    const own = days.filter(d => ds(d.n).slice(0, 7) === x.m);
+    x.end = own[own.length - 1].cash;
+    x.low = own.reduce((a, d) => d.cash < a.cash ? d : a);
+  });
+  return { days, months, later, draw, moves };
+}
+
+const lowest = (days, from = T0, to = Infinity) => days.filter(d => d.n >= from && d.n <= to).reduce((a, d) => !a || d.cash < a.cash ? d : a, null);
+
+// Buying on a given day: the lowest cash from that day until the last payment, and at least until the end of June.
+const JUNE = dn(HORIZON + '-' + dim(HORIZON));
+const payDates = (start, times) => Array.from({ length: times }, (_, i) => dn(onDay(addM(ds(start).slice(0, 7), i), +ds(start).slice(8))));
+function tryBuy(days, start, price, times) {
+  const each = spread(price, times), dates = payDates(start, times), end = Math.max(dates[times - 1], JUNE), after = [];
+  let paid = 0, j = 0, low = null;
+  for (const d of days) {
+    if (d.n < start || d.n > end) continue;
+    while (j < times && dates[j] <= d.n) paid += each[j++];
+    const x = { n: d.n, cash: d.cash - paid }; after.push(x); if (!low || x.cash < low.cash) low = x;
+  }
+  return { days: after, low, end, open: dates[times - 1] > days[days.length - 1].n };
+}
+// Tries every day up to the end of June. `days` must run until the last payment of the latest start.
+function afford(days, price, times, cushion) {
+  const now = tryBuy(days, T0, price, times); let first = null;
+  for (let s = T0; s <= JUNE && !first; s++) { const x = s === T0 ? now : tryBuy(days, s, price, times); if (x.low && x.low.cash >= cushion) first = { s, low: x.low }; }
+  return { now, first, without: lowest(days, T0, now.end) };
+}
+
+const breakEven = (fixed, share, days) => share >= 1 ? null : Math.round(fixed / (1 - share) / days);
+function daily(k) {
+  const up = sum(k.priceUp, p => p.amt), fixed = sum(k.cats.filter(c => c.fixed), c => c.usual) + up, share = sum(k.cats, c => c.share), n = dim(NOW);
+  return { fixed, up, share, costs: breakEven(fixed, share, n), home: breakEven(fixed + k.usualDraw, share, n), pace: Math.round(k.pace), n };
+}
+
+// Why cash and profit differ in one month. The lines always add up to the change in cash.
+function bridge(k, m) {
+  const before = ds(dn(m + '-01') - 1), last = m === NOW ? TODAY : m + '-' + dim(m);
+  const profit = k.salesIn(m) - k.costsIn(m);
+  return { profit, owe: k.oweAt(last) - k.oweAt(before), owed: -(k.owedAt(last) - k.owedAt(before)), home: -k.drawsIn(m),
+    change: k.cashAt(last) - k.cashAt(before), from: k.cashAt(before), to: k.cashAt(last) };
+}
+
+// The first day the last twelve months of sales pass the VAT line.
+function vatLine(k, f) {
+  const line = VAT_LINE * 100, by = {}; if (k.year > line) return { year: k.year, when: TODAY, passed: true };
+  k.sales.forEach(s => by[s.d] = (by[s.d] || 0) + s.amt); f.moves.forEach(m => { if (m.sale) by[ds(m.n)] = (by[ds(m.n)] || 0) + m.x; });
+  let roll = k.year;
+  for (const { n } of f.days.slice(1)) { const d = ds(n); roll += (by[d] || 0) - (by[(+d.slice(0, 4) - 1) + d.slice(4)] || 0); if (roll > line) return { year: k.year, when: d, roll }; }
+  return { year: k.year, when: null };
+}
+
+// ---------- checking what the owner types ----------
+function centavos(x) {
+  const s = String(x ?? '').replace(/[₱,\s]/g, '').replace(/^php/i, '');
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  const c = Math.round(parseFloat(s) * 100);
+  return c > 0 && c <= MAX ? c : null;
+}
+
+// "sold 3500 gcash", "spent 450 ice", "Ana owes 600". Fixed word rules, no AI. Common Tagalog and Bisaya words work too.
+// When a line can mean two things, the choice is left empty and `ask` says why. It never guesses which way the money went.
+const any = (...x) => new RegExp('(?:^|[^\\p{L}])(?:' + x.join('|') + ')(?![\\p{L}])', 'iu');
+const WORD = {
+  refund: /\b(refund(ed)?|return(ed)?|isinauli|ibinalik|giuli)\b/i,
+  move: /\bcash[- ]?(in|out)\b|\b(deposit(ed)?|nag-?deposit|lipat|balhin|transfer(red)? (to|from)|to (the |my |our )?(bank|g-?cash|maya))\b/i,
+  own: /\b(borrow(ed)?|hiram|nanghiram|humiram|hulam|nanghulam|mihulam|capital|puhunan|change fund)\b/i,
+  lend: /\b(lent|lend|loan(ed)?|pautang|nagpautang|gipautang)\b/i,
+  owe: /\b(owes?|owed|credit|on account|utang|nangutang|lista|palista)\b/i,
+  late: any('unpaid', 'not (?:yet )?paid(?: yet)?', "(?:has|have|had|did)(?:n['’]?t| not) (?:yet )?(?:pay|paid)(?: yet)?", 'no payment yet', "(?:will|gonna|\\p{L}+['’]ll) pay", 'pay(?:ing|ment|s)? (?:it |me |us |them )?(?:later|soon|tomorrow|to follow|next \\p{L}+|on \\p{L}+day|(?:on |this )(?:mon|tues?|wed|thurs?|fri|sat|sun)(?:day)?)', // not paid yet
+    'wa(?:la)? pay?(?: (?:siya|sya|sila|ko|ako))?(?: \\p{L}*bay[ar]\\p{L}*)?', '(?:sa |pag |karong )?\\p{L}+ pa (?:ang |siya |sya )?\\p{L}*bay[ar]\\p{L}*', 'sunod (?:na |nga )?(?:ang )?\\p{L}*bay[ar]\\p{L}*', '(?:(?:via|thru|through) )?(?:g[ -]?cash|cash|bank|transfer|maya) (?:later|mamaya|unya|puhon|bukas|ugma|tomorrow)', '(?:hindi|di|dili) pa(?: (?:siya|sya|sila|ko|ako))? \\p{L}*bay[ar]\\p{L}*', '(?:bayad|bayaran|bayran|magbayad) (?:later|mamaya|unya|puhon|bukas|ugma|sunod \\p{L}+|next \\p{L}+)', '(?:magbabayad|babayaran|mobayad|mubayad|bayaran pa|bayran pa)(?: (?:later|mamaya|unya|puhon|bukas|ugma|sunod \\p{L}+|next \\p{L}+))?'),
+  mine: /\b(i|we) owe\b|^\s*owe\b|\butang (ko|nako|namin|namo)\b/i,
+  got: /\b(received?|collected?|collection|nakolekta|nasingil|natanggap|nadawat)\b/i,
+  paid: /\b(paid|pays?|payment|settled|bayad|nagbayad|nibayad|mibayad|gibayran|binayaran)\b/i,
+  took: /\b(take ?home|took|withdrew|withdraw|kuha|kinuha|gikuha|nikuha|kumuha)\b/i,
+  buy: /\b(bought|buy|palit|nagpalit|mipalit|nipalit|bili|bumili|binili)\b/i,
+  cost: /\b(spent|spend|bought|buy|expenses?|costs?|bills?|salary|wages?|rent|gasto|gastos|gumastos|palit|nagpalit|mipalit|nipalit|bili|bumili|binili|sweldo|sahod)\b/i,
+  sale: /\b(sold|sales?|sell|sells|income|earned|benta|nabenta|halin|nahalin|baligya|nabaligya|kita)\b/i
+};
+const MONEY = '(?:₱|php\\s?|\\bp)?(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,3})?)(\\s?k\\b)?';
+const MONTHS = '(jan(?:uary)?|feb(?:ruary)?|march|april|june|july|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], DOW = { su: 0, mo: 1, tu: 2, we: 3, th: 4, fr: 5, sa: 6, li: 0, do: 0, lu: 1, ma: 2, mi: 3, me: 3, hu: 4, hw: 4, bi: 5, by: 5 };
+const WEEKDAY = [/(?:\b(this past|last|past|on|this|next|due|by|until|till|every)\s+)?\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/i,
+  /\b(last|past|on|this|next|due|by|until|till|every|noong|nung|niadtong|sa|pag|karong|sunod(?: na| nga)?)\s+(sun|mon|tues?|wed|thurs?|thu|fri|sat|lunes|martes|miyerkules|miyerkoles|merkules|huwebes|hwebes|biyernes|byernes|sabado|linggo|domingo)\b/i];
+const NAME = "([\\p{L}][\\p{L}.' -]{0,30}?)", STOP = "(?=\\s+(?:[\\d₱]|(?:php|gcash|g-cash|cash|bank|maya|card|for|on|at|in|to|and|the|his|her|their|yesterday|today|last|via|sa|ng|og|ug|na|nga|para|utang|nangutang|nakautang|owes?|owed|balance|credit|kahapon|gahapon)\\b)|\\s*[,.]?\\s*$)";
+const CODE = /\p{L}+-?\d+[\p{L}\d-]*/giu, plain = w => /^(p|php)\d/i.test(w) ? w : ' '; // bill numbers like CS-5518 are not money
+
+// Finds the day in the line: when it happened, or a day still to come. Also gives the line back without those words.
+function readDay(s, late) {
+  let d = TODAY, next = '', m; const asks = [], cut = () => { s = s.replace(m[0], ' '); };
+  const which = () => { d = ''; asks.push('Which day was it? Pick the date.'); }, on = x => { if (!validDate(x)) which(); else if (x <= TODAY) d = x; else next = x; };
+  const year = '(?:,?\\s+(202[5-7])\\b)?', md = () => s.match(new RegExp('\\b(?:on |due |by |until )?' + MONTHS + '\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?![,.]?\\d)' + year, 'i')), dm = () => s.match(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+' + MONTHS + '\\b' + year, 'i'));
+  const date = (n, w, y) => (y || '2026') + '-' + p2(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(w.slice(0, 3).toLowerCase()) + 1) + '-' + p2(n);
+  if (!/\b(noong|nung) makalawa\b/i.test(s) && (m = s.match(/\b(day after tomorrow|makalawa|tomorrow|bukas|ugma|next week|next month)\b/i))) { next = ds(T0 + (/week/i.test(m[0]) ? 7 : /month/i.test(m[0]) ? 31 : /after|makalawa/i.test(m[0]) ? 2 : 1)); cut(); }
+  if (m = s.match(/\b(\d{1,3}|an?|one|two|three|four|five|six|seven|eight|nine|ten)\s+(day|week)s?\s+ago\b/i)) { on(ds(T0 - (+m[1] || { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }[m[1].toLowerCase()] || 1) * (/week/i.test(m[2]) ? 7 : 1))); cut(); }
+  else if (m = s.match(/\bday before yesterday\b/i)) { d = ds(T0 - 2); cut(); }
+  else if (m = s.match(/\b(yesterday|last night|kahapon|gahapon|kagahapon|kagab[ -]?ii?)\b/i)) { d = ds(T0 - 1); cut(); }
+  else if (m = s.match(/\b((?:last|past|few|some) (?:week|month|year|time|days?)(?: ago)?|(?:the )?other (?:day|night)|(?:weeks|months) ago|(?:noong|nung) (?:isang \w+|makalawa)|(?:niaging|miaging|nakaraang) \w+)\b/i)) { which(); cut(); }
+  else if (m = s.match(WEEKDAY[0]) || s.match(WEEKDAY[1])) {
+    const want = DOW[m[2].slice(0, 2).toLowerCase()], w = (m[1] || '').toLowerCase(), was = /last|past|noong|nung|niadtong/.test(w), gone = ((T0 + 4) % 7 - want + 7) % 7 || (was ? 7 : 0);
+    if (w === 'every') which(); else if (!was && (late || /next|this|due|by|until|till|pag|karong|sunod/.test(w))) next = ds(T0 + 7 - gone); else { d = ds(T0 - gone); asks.push('Is ' + WEEK[want] + ', ' + +d.slice(8) + ' December the right day?'); }
+    cut();
+  }
+  else if (m = md()) { on(date(m[2], m[1], m[3])); cut(); }
+  else if (m = dm()) { on(date(m[1], m[2], m[3])); cut(); }
+  else if ((m = s.match(/(?:^|[^\d\/])((1[0-2]|0?[1-9])\/(3[01]|[12]\d|0?[1-9])(?:\/(?:20)?(2[5-7]))?)(?![\d\/])/)) && !/^[13]\/[234]$/.test(m[1])) { on('20' + (m[4] || 26) + '-' + p2(m[2]) + '-' + p2(m[3])); cut(); }
+  else if (/\d\s+(sun|mon|tues?|wed|thurs?|thu|fri|sat)\.?\s*$|\b(ago|payday|kinsenas|katapusan|(last|past|previous|earlier) \w+|this (week|month|year))\b/i.test(s)) which(); // a day is named, but not one we can work out
+  return { s, d, next, asks };
+}
+function readLine(text, t, debts = []) {
+  const note = String(text || '').normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\u2044/g, '/').replace(/\s+/g, ' ').trim(), asks = []; let all = ' ' + note.replace(/credit card/gi, 'card').replace(/\bg[ -]?credit\b/gi, 'gcash').replace(/\b(grab|food)\s(food|panda)\b/gi, '$1$2').replace(/(\d)\s*(?:thousand|ka libo|libo|mil)\b/gi, '$1k').replace(/\b(?:buy|b)\s?\d\s?(?:take|get|t)\s?\d\b/gi, ' ') + ' ';
+  if (note.length > 200) return null;
+  const centavo = (x, k) => Math.round(parseFloat(!k && /^\d+\.\d{3}$/.test(x) ? x.replace('.', '') : x.replace(/,/g, '')) * (k ? 1000 : 1) * 100);
+
+  // not paid yet, and which day. Those words go first, so “pay later” is never read as a payment.
+  const unpaid = all.match(WORD.late), late = !!unpaid, when = readDay(late ? all.replace(unpaid[0], ' ') : all, late); let { s, d } = when;
+  if (late && !when.next) when.next = readDay(unpaid[0] + ' ', true).next;
+
+  // how much
+  let amt = null, picks = []; const off = s.match(/(\d{1,2}(?:\.\d+)?)\s*%/), less = /\b(less|minus|off|discount(?:ed)?)\b/i.test(s), times = s.match(new RegExp('(?:^|\\s)(\\d{1,4})\\s*(?:x|×|\\*|@)\\s*' + MONEY, 'i'));
+  const clean = x => x.replace(/\b\d{1,2}(:\d{2})?\s?(am|pm)\b/gi, ' ').replace(/\b\d+\s?(ml|oz|mg|cm|mm)\b/gi, ' ').replace(/\b\d\/\d\b/g, ' ').replace(/\bx\s?(\d{1,3})\b/gi, ' $1 ').replace(/\btag[- ]?(?=\d)/gi, ' each ').replace(/\d{9,}/g, ' ').replace(/\d+(\.\d+)?\s*%/g, ' ').replace(CODE, plain);
+  let rest = clean(s); if (times) { amt = +times[1] * centavo(times[2], times[3]); rest = clean(s.replace(times[0], ' ')); }
+  const nums = [...rest.matchAll(new RegExp(MONEY, 'gi'))].map(m => ({ v: centavo(m[1], m[2]), small: !m[2] && /^\d{1,2}$/.test(m[1]) && !/[₱p]/i.test(m[0]) })).filter(x => x.v > 0 && x.v !== amt);
+  if (!times && !nums.length) return null;
+  if (times ? nums.length : nums.length > 1) {
+    const [a, b] = nums, two = !times && nums.length === 2, few = two && (a.small && a.v < b.v ? a : b.small && b.v < a.v ? b : null);
+    amt = null;
+    if (two && less) { const hi = Math.max(a.v, b.v); picks = [{ v: hi * 2 - a.v - b.v, t: 'after the discount' }, { v: hi, t: 'is what was paid' }]; asks.push('Is that before or after the discount?'); }
+    else if (!few) asks.push('There is more than one amount here. Save them one at a time.');
+    else { const n = few.v / 100, big = few === a ? b.v : a.v; if (/\b(each|apiece|per|every|kada|matag|bawat)\b/i.test(rest)) amt = n * big; else { picks = [{ v: big, t: 'is the total' }, { v: n * big, t: n + ' at ' + (big / 100).toLocaleString('en-US') + ' each' }]; asks.push('Is that the total, or the price of each one?'); } }
+  } else if (!times) amt = nums[0].v;
+  if (off && amt) { if (less) { picks = [{ v: Math.round(amt * (1 - off[1] / 100)), t: 'after ' + off[1] + '% off' }, { v: amt, t: 'is what was paid' }]; asks.push('Is that before or after the discount?'); } else asks.push('There is a percent here. Type the final amount.'); amt = null; }
+  else if (amt && !times && /\b(less|minus|discount(ed)?)\b/i.test(s)) { picks = [{ v: amt, t: 'is what was paid' }]; asks.push('Is that after the discount? If not, type the final amount.'); amt = null; }
+  if (amt > MAX) { amt = null; asks.push('That amount looks too big. Check it.'); }
+  picks = picks.filter(x => x.v > 0 && x.v <= MAX);
+
+  // who, and which way the money went
+  const has = w => WORD[w].test(s), low = x => x.toLowerCase(), notName = x => /^(i|we|he|she|they|you|just|already|also|not|today|yesterday|have|had|it|customer|siya|sya|sila|g-?cash|cash|bank|maya|card|me|us|the|a|an|my|our)$/i.test(x) || WORD.cost.test(x) || WORD.sale.test(x) || WORD.paid.test(x);
+  const find = re => { const x = ((s.match(new RegExp(re + STOP, 'iu')) || [])[1] || '').trim(); return notName(x) ? '' : x; };
+  const first = (verbs, x) => { const n = ((x.match(new RegExp('^\\s*' + NAME + '\\s+(?:' + verbs + ')', 'iu')) || [])[1] || '').trim().replace(/['’]ll$/, ''); return notName(n) ? '' : n; };
+  const lead = first('(?:already |just |has |have )?(?:owes?|owed|paid|pays|settled|took|bought|buys)\\b', s), from = find('\\b(?:from|by|ni|si|nina|sina)\\s+' + NAME), to = find('\\b(?:to|kay|kang)\\s+' + NAME), soft = first("(?:will|gonna|has|have|did|hasn|didn|not|unpaid|pay|wala|credit|utang|nangutang)\\b", all);
+  const debt = debts.find(x => low(s).includes(low(x.who)) || [lead, from, to].some(y => y && low(y) === low(x.who))), who = lead || from || to || (debt ? debt.who : '') || soft;
+  const opens = /^\s*(?:(?:i|we|just|already|also|have)\s+)*(?:paid|pay|payment|bayad|nagbayad|nibayad|mibayad)\b/i.test(s), sells = !!t.sells && t.sells.test(s), theirs = debt && (low(lead) === low(debt.who) || low(from) === low(debt.who) || low(s).indexOf(low(debt.who)) < s.search(WORD.paid));
+  let kind = '', credit = false; const ask = x => { asks.push(x); return ''; }, name = lead || from;
+  if (has('refund')) kind = ask('A refund can go either way. Did you give money back, or get money back?');
+  else if (has('move') && !has('sale')) kind = ask('Moving your own money between cash, GCash and the bank is not a sale or a cost. Then there is nothing to save.');
+  else if (has('own') && !has('sale')) kind = ask('Borrowed money, or your own money put in, is not a sale. Then there is nothing to save.');
+  else if (has('lend') && has('paid')) kind = ask('Paying back a loan is not a cost. Only the interest is a cost.');
+  else if (has('lend')) { credit = true; kind = ask('Did you sell on credit, or lend cash? Choose “Sale” only if you sold something.'); }
+  else if ((has('owe') || late) && (has('paid') || has('got'))) kind = late ? ask('Is this paid, or not paid yet?') : has('mine') || opens && !from ? ask('Did a customer pay you, or did you pay a bill? For a bill already in your books, open Bills and tap “Mark paid”.') : 'got';
+  else if (has('owe') || late) {
+    credit = true;
+    if (has('mine')) kind = 'cost'; else if (has('sale')) kind = has('cost') ? ask('This has a word for a sale and a word for a cost. Which one is it?') : 'sale'; else if (has('cost')) kind = lead ? ask('Did ' + lead + ' buy from you, or buy for the business?') : 'cost';
+    else if (to) kind = ask('Does ' + to + ' owe you, or do you owe ' + to + '?'); else kind = who || sells || has('owe') && !COST_WORDS.some(c => c[1].test(s)) ? 'sale' : ask('Is this a sale or a cost?');
+  }
+  else if (has('sale')) kind = has('cost') ? ask('This has a word for a sale and a word for a cost. Which one is it?') : 'sale';
+  else if (debt && (has('paid') || has('got'))) kind = theirs || has('got') ? 'got' : ask('Did ' + debt.who + ' pay you, or did you pay ' + debt.who + '?');
+  else if (has('took')) kind = name ? ask('Did ' + name + ' take goods, or take cash?') : /\bwithdr[ae]w\b/i.test(s) || /\bfor\s+(?!(?:me|myself|home|my|us|family|personal|allowance)\b)/i.test(s) ? ask('Did you take it home, or was it for the business?') : 'draw';
+  else if (has('cost')) kind = /\bsi\s/i.test(s) || lead ? ask('Did ' + who + ' buy from you, or buy for the business?') : /\bfrom\s+(?!(?:the |my |our )?(?:g-?cash|cash|bank|bpi|bdo|maya|card|drawer)\b)/i.test(s) && !has('buy') ? ask('Did they pay you, or did you pay them?') : 'cost';
+  else if (has('paid')) kind = name ? ask('Is this a new sale, or did ' + name + ' pay an old balance?') : sells || /\bbalance\b/i.test(s) ? ask('Did a customer pay you, or did you pay for it?') : /\b(to|for|sa|kay|kang)\b/i.test(s) || /^\s*(?:(?:i|we|just|already)\s+)*paid\b/i.test(s) && /\p{L}/u.test(s.replace(WORD.paid, ' ').replace(/\b(i|we|just|already|g-?cash|cash|bank|card|via|by|php|p)\b/gi, ' ')) ? 'cost' : ask('Did money come in or go out?');
+  else if (has('got')) kind = ask('Is this a new sale, or did someone pay an old balance?');
+  else if (debt) kind = ask('Is this a new sale, or did ' + debt.who + ' pay an old balance?');
+  else if (sells) kind = 'sale';
+  else kind = ask('Did money come in or go out?');
+
+  if (kind === 'sale' && !credit && /\b(hulugan|hulog|installments?|partial(ly)?|half paid|down ?payment|dp|kulang|short)\b/i.test(s)) ask('Was all of it paid? If not, save the paid part and the unpaid part as two lines.');
+
+  // a day still to come is the due date when it is not paid yet. Otherwise it cannot be right.
+  let due = ''; if (when.next) { if (credit) due = when.next; else { d = ''; asks.push('That day has not come yet. Pick a day up to 20 December.'); } } else asks.push(...when.asks);
+  const bank = /\b(bank|transfer|card|debit|cheque|maya|paymaya|bpi|bdo|pnb|rcbc|metrobank|unionbank|landbank|eastwest|chinabank|instapay|pesonet|gotyme|seabank|maribank|cimb|tonik)\b/i, vague = /\b(cashless|qr(\s?ph)?|grab ?pay|shopee ?pay|e-?wallet|scan(ned)?|(paid|pay|payment|via|thru|through|by) online|online (payment|transfer|banking))\b/i;
+  const g = /\bg[ -]?cash\b/i, sold = t.sales.find(c => c.words.test(s)) || t.sales[0], mixed = [g.test(s), bank.test(s), /\bcash\b/i.test(s.replace(/\bg[ -]?cash\b|\bcash[- ]?(in|out)\b/gi, ' '))].filter(Boolean).length > 1;
+  const how = credit ? 'credit' : mixed ? '' : g.test(s) ? 'gcash' : bank.test(s) ? 'bank' : vague.test(s) || /\b(via|thru|through|using)\s+(?!cash\b)\p{L}/iu.test(s) ? '' : kind === 'sale' && sold.how && !/\bcash\b/i.test(s) ? sold.how : 'cash';
+  if (!how && kind !== 'draw' && !(mixed && amt === null)) asks.push(mixed ? 'Two ways of paying are named here. Save each part on its own line.' : 'Was that GCash, the bank or cash?');
+  const what = s.replace(who, ' ').replace(CODE, plain).replace(/[₱]|\bphp\b/gi, ' ').replace(/\d[\d,.]*\s?k?\b/gi, ' ').replace(new RegExp(Object.entries(WORD).filter(w => !['cost', 'late'].includes(w[0])).map(w => w[1].source).join('|'), 'gi'), ' ')
+    .replace(/\b(spent|spend|bought|buy|expenses?|costs?|gasto|gastos|gumastos|palit|nagpalit|mipalit|nipalit|bili|bumili|binili|cash|g-?cash|bank|card|maya|transfer|bpi|bdo|via|thru|through|qr|ph|cashless|less|minus|off|discount|yesterday|today|last night|kahapon|gahapon|i|we|ko|ako|og|ug|ng|sa|for|on|the|a|an|of|to|from|each|at|x)\b/gi, ' ').replace(/[^\p{L}\p{N}<>=&'"()\/ -]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+  return { kind, amt, picks, how, d, due, ask: asks.join(' '), who: kind === 'cost' ? to || from : who, debt: debt ? debt.id : '', cat: sold.cat, cost: COST_WORDS.filter(c => c[1].test(s)).map(c => c[0]), what, note };
+}
+
+// Every change goes through here. Returns a plain message when something is wrong, and changes nothing.
+function problem(biz, a) {
+  const k = derive(biz), i = a.i && k.inbox.find(x => x.id === a.i);
+  const money = x => Number.isInteger(x) && x > 0 && x <= MAX;
+  const when = from => a.on === undefined || validDate(a.on) && a.on <= TODAY && a.on >= from ? '' : 'Pick a date from ' + (from === FIRST ? '1 December 2025' : 'the day of the sale') + ' up to 20 December 2026.';
+  const ways = ['cash', 'gcash', 'bank'], way = x => ways.includes(x) ? '' : 'Choose how it was paid.';
+  const bill = f => {
+    if (!f || !String(f.sup || '').trim()) return 'Type who the bill is from.';
+    if (!money(f.amt)) return 'Type an amount, like 3500.';
+    if (!validDate(f.d || '')) return 'Pick the bill date.';
+    if (f.d > TODAY) return 'The bill date is after today.';
+    if (f.d < FIRST) return 'The books in this demo start on 1 December 2025.';
+    if (!validDate(f.due || '')) return 'Pick the due date.';
+    if (f.due < f.d) return 'The due date is before the bill date.';
+    if (!String(f.cat || '').trim()) return 'Pick what kind of cost this is.';
+    const same = x => String(x || '').trim().toLowerCase(), no = same(f.no);
+    const twin = k.bills.find(b => same(b.sup) === same(f.sup) && (no ? same(b.no) === no : b.amt === f.amt && b.d === f.d));
+    return twin ? 'You already have this bill from ' + twin.sup + '. Nothing was added.' : '';
+  };
+  switch (a.a) {
+    case 'fetch': return k.fetched ? 'No new emails.' : '';
+    case 'ok': return !i || !['up', 'unclear', 'ready'].includes(i.st) ? 'This bill cannot be approved now.' : i.agreed && a.f && a.f.amt > i.agreed * 100 ? 'You said they kept the old price, so this should be ₱' + i.agreed.toLocaleString('en-US') + ' or less. If that changed, tap “Change my answer” first.' : bill(a.f);
+    case 'fake': case 'real': return i && i.st === 'held' ? '' : 'This bill is not on hold.';
+    case 'kept': return i && i.st === 'up' ? '' : 'This bill has no new price to settle.';
+    case 'dup': case 'notdup': return i && i.st === 'dup' ? '' : 'This bill is not marked as sent twice.';
+    case 'bill': return bill(a.f) || (a.paid === undefined ? '' : way(a.paid));
+    case 'pay': { const b = k.unpaid.find(x => x.id === a.b); return !b ? 'This bill is already paid.' : !money(a.amt) ? 'Type an amount, like 3500.' : a.amt > b.left ? 'That is more than the amount left on this bill.' : way(a.how); }
+    case 'got': { const s = k.debts.find(x => x.id === a.s); return !s ? 'This customer has already paid.' : !money(a.amt) ? 'Type an amount, like 3500.' : a.amt > s.left ? 'That is more than this customer owes.' : way(a.how) || when(s.d); }
+    case 'sale': return !money(a.amt) ? 'Type an amount, like 3500.' : !a.cat ? 'Pick what you sold.' : a.how === 'credit' && !String(a.who || '').trim() ? 'Type the name of the customer who owes you.'
+      : a.how === 'credit' && !(validDate(a.due || '') && a.due >= TODAY) ? 'Pick a due date from today on.' : a.how !== 'credit' && way(a.how) || when(FIRST);
+    case 'draw': return money(a.amt) ? when(FIRST) : 'Type an amount, like 3500.';
+  }
+  return 'That is not something the app can do.';
+}
+function act(biz, a) {
+  const why = problem(biz, a);
+  if (why) return { why };
+  const id = 'a' + (1 + Math.max(0, ...biz.log.map(x => +x.id.slice(1) || 0)));
+  biz.log.push({ ...a, id, d: a.on || TODAY });
+  return { id };
+}
+// Takes one entry out. An entry that something later stands on cannot go first: paid money never comes back by itself.
+function undo(biz, id) {
+  const at = biz.log.findIndex(x => x.id === id), x = biz.log[at]; if (!x) return { why: 'This was already removed.' };
+  if (biz.log.some(y => y.b === id)) return { why: 'You marked a payment on this bill. Remove that payment first.' };
+  if (biz.log.some(y => y.s === id)) return { why: 'This customer already paid some of it. Remove that payment first.' };
+  if (x.a !== 'ok' && x.i && biz.log.some((y, j) => j > at && y.i === x.i && y.a === 'ok')) return { why: 'This bill is in your books. Take it out first.' };
+  biz.log.splice(at, 1); return { gone: x };
+}
+
+// ---------- files for the bookkeeper ----------
+const cell = x => { let s = String(x ?? ''); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csv = rows => '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
+const num = c => (c / 100).toFixed(2);
+function entriesCsv(k) {
+  const bill = {}; k.bills.forEach(b => bill[b.id] = b);
+  const sale = {}; k.sales.forEach(s => sale[s.id] = s);
+  const rows = [
+    ...k.sales.map(s => [s.d, 'Sale', s.cat, s.who || '', '', s.due || '', num(s.amt), '', s.how === 'credit' ? '' : num(s.amt), '', s.how])
+    , ...k.bills.map(b => [b.d, 'Cost', b.cat, b.sup, b.no, b.due, '', num(b.amt), '', '', ''])
+    , ...k.pays.map(p => [p.d, 'Bill paid', bill[p.bill].cat, bill[p.bill].sup, bill[p.bill].no, '', '', '', '', num(p.amt), p.how])
+    , ...k.gots.map(g => [g.d, 'Customer paid', sale[g.sale].cat, sale[g.sale].who, '', '', '', '', num(g.amt), '', g.how])
+    , ...k.draws.map(w => [w.d, 'Owner take-home', '', '', '', '', '', '', '', num(w.amt), ''])
+  ].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  return csv([['Date', 'Type', 'Kind', 'Supplier or customer', 'Document no.', 'Due date', 'Sale', 'Cost', 'Cash in', 'Cash out', 'Paid by'], ...rows]);
+}
+function profitCsv(k) {
+  const months = Array.from({ length: 13 }, (_, i) => addM('2025-12', i)), cats = k.cats.map(c => c.cat), kinds = [...new Set(k.sales.map(s => s.cat))];
+  const line = (name, f) => [name, ...months.map(m => num(f(m)))];
+  return csv([['', ...months.map(m => m === NOW ? m + ' (to 20 Dec)' : m)], ...kinds.map(c => line(c, m => k.salesIn(m, c))), line('Total sales', m => k.salesIn(m)),
+    ...cats.map(c => line(c, m => k.costsIn(m, c))), line('Total costs', m => k.costsIn(m)), line('Profit', m => k.salesIn(m) - k.costsIn(m))]);
+}
+function openCsv(k) {
+  return csv([['Type', 'Name', 'Document no.', 'For', 'Date', 'Due date', 'Amount left'],
+    ...k.unpaid.map(b => ['You owe', b.sup, b.no, b.cat, b.d, b.due, num(b.left)]), ...k.debts.map(s => ['They owe you', s.who, '', s.what || s.cat, s.d, s.due, num(s.left)]),
+    ...k.inbox.filter(i => ['held', 'dup', 'up', 'unclear', 'ready'].includes(i.st)).map(i => ['Not yet approved', i.sup, i.no, i.cat, i.d, i.due, num((i.agreed || i.amt) * 100)])]);
+}
+
+
+
+
+// Everything the app says, in plain English, and how it writes dates and pesos.
+
+const MON = 'January February March April May June July August September October November December'.split(' ');
+const day = d => +d.slice(8) + ' ' + MON[+d.slice(5, 7) - 1] + (d > '2027-07' ? ' ' + d.slice(0, 4) : ''); // far dates also say the year
+const month = d => MON[+d.slice(5, 7) - 1];
+const peso = c => { const a = Math.abs(c), w = Math.floor(a / 100).toLocaleString('en-US'); return (c < 0 ? '\u2212' : '') + '\u20b1' + w + (a % 100 ? '.' + String(a % 100).padStart(2, '0') : ''); };
+const about = c => peso(Math.round(c / 1e4) * 1e4); // nearest 100 pesos, for anything in the future
+
+const V = {
+  morning: x => x.empty ? 'Nothing is in the books yet. Go to Sales and type your first sale, like “sold 500 cash”.'
+    : `Your tightest day up to 31 January is ${day(x.when)}, with about ${about(x.low)} left. ` + (x.low >= x.cushion ? `That is still above your ${peso(x.cushion)} cushion.` : x.low >= 0 ? `That is below your ${peso(x.cushion)} cushion.` : 'You would run out of cash.'),
+  held: x => ['Payment details changed', `${x.sup} was always paid through ${x.old}. This bill says ${x.now}. Call the number you already have before you pay ${x.amt}.`],
+  heldLow: x => `If this is fake and you pay it, that money is gone. Your cash on ${day(x.when)} would fall to about ${about(x.low)}` + (x.low < x.cushion ? `, under your ${peso(x.cushion)} cushion.` : '.'),
+  missing: x => ['A regular bill is missing', `Your ${x.word} bill is usually here by day ${x.by} of the month. It is now the 20th. Expect about ${x.amt}.`],
+  dup: x => ['Sent twice', `Bill ${x.no} from ${x.sup} is already in your books, dated ${x.d}. This is the same bill for ${x.amt}. Do not pay it again.`],
+  up: x => ['Price went up', `${x.what} was ${x.old} and is now ${x.now}. At your usual ${x.q} ${x.unit} a month, that is ${x.more} more every month.`],
+  unclear: x => ['One number is hard to read', `It could be ${x.a} or ${x.b}. The lines on the receipt add up to ${x.a}. Check the paper and choose.`],
+  late: x => [x.n === 1 ? '1 customer is late' : `${x.n} customers are late`, `They owe you ${x.amt}. The oldest is ${x.who}, ${x.days} days late.`],
+  ready: x => [x.n === 1 ? '1 bill is ready to approve' : `${x.n} bills are ready to approve`, `${x.amt} in all. Check the numbers, then approve.`],
+  clear: 'Nothing needs you right now.',
+  remind: x => `Hi! A friendly reminder about your balance of ${x.amt} for ${x.what} at ${x.biz}, ${x.past ? 'which was due' : 'due'} on ${day(x.due)}. You can pay by cash or GCash. Thank you!`,
+  askPrice: x => `Hi! We saw that ${x.what} went from ${x.old} to ${x.now} on ${x.no}. May we ask why? Can we keep the old price if we order the same amount every month? Thank you! ${x.biz}`,
+  askBill: x => `Good day! We have not received our ${x.word} bill for December. Could you send us a copy? Thank you! ${x.biz}`,
+  q: x => ['Did I make money this month?', 'Why is my cash different from my profit?', 'Which bill do I pay first?', 'Who still owes me?', `Can I buy a ${x.price} ${x.item}?`, 'Which cost went up?'],
+  a0: x => (x.p > 0 ? 'Yes, so far. ' : x.p < 0 ? 'Not yet. ' : 'You broke even so far. ') + `From 1 to 20 December you sold ${peso(x.s)} and your costs were ${peso(x.c)}. ` + (x.p > 0 ? `You are ahead by ${peso(x.p)}. ` : x.p < 0 ? `You are behind by ${peso(-x.p)}. ` : '') + (x.rest > 0 ? `About ${about(x.rest)} of costs are still coming. ` : '') + `December will likely end with a ${x.end >= 0 ? 'profit' : 'loss'} of about ${about(Math.abs(x.end))}.`,
+  a1: 'Profit counts a sale or a bill on its day. Cash moves only when money changes hands. This is December so far:',
+  // the lines between profit and cash; each name says what changed, after everything is added up
+  bridge: b => ['Profit', 'You owe suppliers ' + (b.owe > 0 ? 'more' : b.owe < 0 ? 'less' : 'the same'), 'Customers owe you ' + (b.owed < 0 ? 'more' : b.owed > 0 ? 'less' : 'the same'), 'You took home', 'Change in cash'],
+  a2: x => (x.list.length ? 'Pay in this order: ' + x.list.map(b => `${b.sup}, ${peso(b.left)}, due ${day(b.due)}`).join('; ') + '.' : 'You have no approved bills waiting.') + (x.held ? ` Do not pay ${x.held} yet. Its payment details changed.` : ''),
+  a3: x => x.n ? `${x.n === 1 ? '1 customer owes' : x.n + ' customers owe'} you ${peso(x.sum)}. The oldest is ${x.who}: ${peso(x.amt)}` + (x.days > 0 ? `, ${x.days} days late.` : `, due ${day(x.due)}.`) : 'Nobody owes you right now.',
+  a4: x => x.already ? ['Careful.', `Even without buying it, cash falls to about ${about(x.low)} on ${day(x.when)}. That is under your ${peso(x.cushion)} cushion.`] : x.yes ? ['Yes, on these numbers.', `Your lowest cash would be about ${about(x.low)} on ${day(x.when)}, still above your ${peso(x.cushion)} cushion.`]
+    : ['Better to wait.', `If you buy now, cash falls to about ${about(x.low)} on ${day(x.when)}. That is under your ${peso(x.cushion)} cushion. ` + (x.first ? `The first day that works is about ${day(x.first)}.` : 'It does not fit before July.')],
+  ifPaid: x => `If customers paid you the ${peso(x.owed)} they owe, you could buy it ${x.now ? 'now' : 'from about ' + day(x.first)}.`,
+  a5: x => (x.cat ? `${x.cat} is the cost most above normal this month: ${peso(x.more)} more than usual. ` : 'No cost is clearly above normal this month. ') + (x.up ? `${x.up.what} also went from ${x.up.old} to ${x.up.now}.` : '')
+};
+
+
+
+
+// Screens, charts and buttons. Every number on screen comes from engine.js.
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const phone = matchMedia('(max-width: 899px)');
+const amtOf = x => x.amt, whole = c => peso(Math.round(c / 100) * 100), cap = s => s[0].toUpperCase() + s.slice(1);
+
+const IC = {
+  shield: '<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M12 8v4.5M12 16v.01"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>',
+  up: '<path d="M5 17l6-6 3 3 6-7M14 7h6v6"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', check: '<path d="M4 12.5l5.5 5.5L20 6.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3.200 2.600 3.5 5.5"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', left: '<path d="M15 5l-7 7 7 7"/>', down: '<path d="M6 9l6 6 6-6"/>',
+  stop: '<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>', plus: '<path d="M12 5v14M5 12h14"/>', save: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', print: '<path d="M7 9V4h10v5M7 17H4v-8h16v8h-3"/><rect x="7" y="14" width="10" height="6"/>', talk: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+
+// ---------- what is kept on this device ----------
+const KEY = 'ai-accountant-demo-2';
+const fresh = () => ({ v: 2, cur: 'gym', biz: { gym: { type: 'gym', name: TYPES.gym.name, log: [] }, cafe: { type: 'cafe', name: TYPES.cafe.name, log: [] } } });
+let S = fresh(), canSave = true;
+try {
+  const x = JSON.parse(localStorage.getItem(KEY));
+  if (x && x.v === 2 && x.biz && x.biz[x.cur]) { Object.values(x.biz).forEach(b => { if (!TYPES[b.type] || !Array.isArray(b.log)) throw 0; derive(b); }); S = x; }
+} catch { S = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; } catch { canSave = false; } };
+const B = () => S.biz[S.cur];
+
+let k, f, tab = 'today', U;                  // books, forecast, screen, and what is being tried out
+const clean = () => { U = { open: null, month: NOW, mult: 1, grow: 0, extra: 0, draw: null, buy: null, line: '', said: -1, pick: null }; };
+clean();
+const buyNow = () => U.buy || (U.buy = { item: k.t.buy.item, price: String(k.t.buy.price), times: 1, mine: false });
+const slug = s => (s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-business').slice(0, 30);
+const HOW = { cash: 'Cash', gcash: 'GCash', bank: 'Bank', credit: 'Not paid yet' };
+const kinds = () => [...new Set([...k.cats.map(c => c.cat), 'Other costs'])];
+const opts = (list, on) => list.map(x => { const [v, t] = Array.isArray(x) ? x : [x, x]; return `<option value="${h(v)}"${v === on ? ' selected' : ''}>${h(t)}</option>`; }).join('');
+const seg = (label, name, list, on) => `<div class="seg" role="group" aria-label="${h(label)}">${list.map(([v, t]) => `<button type="button" data-do="${name}" data-v="${h(v)}" aria-pressed="${String(v) === String(on)}">${h(t)}</button>`).join('')}</div>`;
+const why = (key, text, cls = '') => `<button type="button" class="why ${cls}" data-do="why" data-k="${h(key)}" title="See what makes up this number">${text}</button>`;
+
+// ---------- charts ----------
+const compact = c => { const p = Math.abs(c) / 100; return (c < 0 ? '\u2212' : '') + '\u20b1' + (p >= 1e6 ? +(p / 1e6).toFixed(1) + 'M' : p >= 1000 ? +(p / 1000).toFixed(1) + 'K' : Math.round(p)); };
+const nice = x => { const p = 10 ** Math.floor(Math.log10(x)), m = x / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
+function scale(values, rows) {
+  let lo = Math.min(0, ...values), hi = Math.max(0, ...values); if (hi === lo) hi = 1e6;
+  const st = nice((hi - lo) / rows); lo = Math.floor(lo / st + 1e-9) * st; hi = Math.ceil(hi / st - 1e-9) * st;
+  return { lo, hi, ticks: Array.from({ length: Math.round((hi - lo) / st) + 1 }, (_, i) => lo + i * st) };
+}
+const esc = h;
+// Lines over time. Solid is what happened, dashes are what is expected.
+function drawLines(svg, c) {
+  const W = svg.clientWidth || 320, H = c.h, L = 50, R = c.right || 14, T = 22, Bm = 28;
+  const { lo, hi, ticks } = scale([...c.series.flatMap(s => s.vals), ...(c.ref ? [c.ref.v] : [])], c.rows || 4);
+  const X = i => L + (W - L - R) * i / Math.max(1, c.n - 1), Y = v => T + (H - T - Bm) * (1 - (v - lo) / (hi - lo));
+  const path = (vals, a, b) => vals.slice(a, b + 1).map((v, i) => (i ? 'L' : 'M') + X(a + i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+  let o = ticks.map(v => `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${compact(v)}</text>`).join('');
+  o += c.ticks.map(t => `<text x="${X(t.i)}" y="${H - 8}" text-anchor="${t.a || 'middle'}">${esc(t.t)}</text>`).join('');
+  if (c.ref) o += `<line class="ref" style="${c.ref.color ? 'stroke:' + c.ref.color : ''}" x1="${L}" x2="${W - R}" y1="${Y(c.ref.v)}" y2="${Y(c.ref.v)}"/>`;
+  for (const s of c.series) {
+    const cut = s.cut ?? c.n - 1;
+    if (cut > 0) o += `<path class="ln" style="stroke:${s.color}" d="${path(s.vals, 0, cut)}"/>`;
+    if (cut < c.n - 1) o += `<path class="ln" style="stroke:${s.color}" stroke-dasharray="1.5 6" d="${path(s.vals, cut, c.n - 1)}"/>`;
+    if (s.end) o += `<circle cx="${X(c.n - 1)}" cy="${Y(s.vals.at(-1))}" r="4.5" style="fill:${s.color};stroke:var(--bg);stroke-width:2"/>`;
+  }
+  for (const m of c.marks || []) {
+    const x = X(m.i), w = m.t.length * 7.4, gap = c.ref && m.below ? Y(c.ref.v) - Y(m.v) : 0;
+    m.dy = m.below ? 24 : -14; m.at = 'middle'; m.x = Math.min(Math.max(x, L + w / 2), W - 4 - w / 2);
+    if (gap > 6 && gap < 33) { const right = x + 13 + m.t.length * 6.4 < W - 2; m.at = right ? 'start' : 'end'; m.x = right ? x + 13 : x - 13; m.dy = Math.min(5, gap - 5); } // no room under the dot, so its name goes beside it
+    m.a = m.at === 'start' ? m.x : m.at === 'end' ? m.x - w : m.x - w / 2; m.b = m.a + w;
+  }
+  if (c.ref) { // its name goes where the lines leave the most room
+    const w = c.ref.t.length * 7.4, y = Y(c.ref.v), room = [[L + 6, 17], [W - R - 6 - w, 17], [L + 6, -8], [W - R - 6 - w, -8]].filter(s => y + s[1] < H - Bm + 4).map(([x, up]) => ({ x, up, gap: Math.min(...c.series.flatMap(s => s.vals.map((v, i) => X(i) > x - 10 && X(i) < x + w + 10 ? Math.abs(Y(v) - (y + up - 4)) : 999)), ...(c.marks || []).map(m => m.a < x + w + 8 && m.b > x - 8 ? Math.abs(Y(m.v) + m.dy - (y + up)) : 999)) }));
+    const s = room.find(s => s.gap > 15) || room.sort((a, b) => b.gap - a.gap)[0];
+    o += `<text class="strong" x="${s.x}" y="${y + s.up}">${esc(c.ref.t)}</text>`;
+  }
+  // names at the line ends, pushed apart so they never overlap
+  const ends = c.series.filter(s => s.end).map(s => ({ s, y: Y(s.vals.at(-1)) })).sort((a, b) => a.y - b.y);
+  ends.forEach((e, i) => { if (i) e.y = Math.max(e.y, ends[i - 1].y + 17); });
+  o += ends.map(e => `<text class="strong" x="${W - R + 9}" y="${e.y + 4}">${esc(e.s.end)}</text>`).join('');
+  for (const m of c.marks || []) {
+    const x = X(m.i), y = Y(m.v);
+    o += `<circle cx="${x}" cy="${y}" r="6" style="fill:${m.fill};stroke:${m.ring};stroke-width:3"/><text class="strong" x="${m.x}" y="${y + m.dy}" text-anchor="${m.at}">${esc(m.t)}</text>`;
+  }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+  svg.innerHTML = o + '<g class="live"></g>';
+  hover(svg, c.n, X, i => ({ html: c.tip(i), dots: c.series.map(s => [X(i), Y(s.vals[i]), s.color]), top: T, bottom: H - Bm }), p => (p - L) / (W - L - R) * (c.n - 1), W);
+}
+// One bar per day, with the line each day has to reach.
+function drawBars(svg, c) {
+  const W = svg.clientWidth || 320, H = c.h, L = 50, R = 10, T = 14, Bm = 44, n = c.vals.length;
+  const { lo, hi, ticks } = scale([...c.vals, c.ref.v], 4), Y = v => T + (H - T - Bm) * (1 - (v - lo) / (hi - lo));
+  const slot = (W - L - R) / n, w = Math.min(24, slot - 4), X = i => L + slot * (i + .5);
+  let o = ticks.map(v => `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${compact(v)}</text>`).join('');
+  o += c.vals.map((v, i) => { const y = Y(v), b = Y(0), r = Math.min(4, (b - y) / 2); return v > 0 ? `<path style="fill:var(--sales)" d="M${X(i) - w / 2} ${b}V${y + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${b}z"/>` : ''; }).join('');
+  o += c.names.map((t, i) => slot < 34 && (n - 1 - i) % 2 ? '' : `<text x="${X(i)}" y="${H - 26}" text-anchor="middle">${t[0]}</text><text x="${X(i)}" y="${H - 9}" text-anchor="middle">${t[1]}</text>`).join('');
+  if (c.ref.v) o += `<line class="ref" x1="${L}" x2="${W - R}" y1="${Y(c.ref.v)}" y2="${Y(c.ref.v)}"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+  svg.innerHTML = o + '<g class="live"></g>';
+  hover(svg, n, X, i => ({ html: c.tip(i), dots: [], top: T, bottom: H - Bm }), p => (p - L) / slot - .5, W);
+}
+function hover(svg, n, X, at, inverse, W) {
+  const box = svg.parentElement, live = $('.live', svg); let tip = $('.tip', box), cur = n - 1;
+  if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; box.append(tip); }
+  const show = i => {
+    cur = Math.max(0, Math.min(n - 1, i)); const a = at(cur), x = X(cur);
+    live.innerHTML = `<line class="cross" x1="${x}" x2="${x}" y1="${a.top}" y2="${a.bottom}"/>` + a.dots.map(d => `<circle cx="${d[0]}" cy="${d[1]}" r="5" style="fill:${d[2]};stroke:var(--bg);stroke-width:2"/>`).join('');
+    tip.innerHTML = a.html; tip.hidden = false;
+    const w = tip.offsetWidth, left = x + 14 + w > W ? x - 14 - w : x + 14; tip.style.left = Math.max(0, Math.min(W - w, left)) + 'px'; tip.style.top = a.top + 'px';
+  };
+  const hide = () => { tip.hidden = true; live.innerHTML = ''; };
+  svg.onpointermove = svg.onpointerdown = e => { const r = svg.getBoundingClientRect(); show(Math.round(inverse((e.clientX - r.left) * W / r.width))); };
+  svg.onpointerleave = hide; svg.onblur = hide;
+  svg.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1, Home: -n, End: n }[e.key]; if (d) { e.preventDefault(); show(tip.hidden ? (d < 0 ? n - 1 : 0) : cur + d); } else if (e.key === 'Escape') hide(); };
+}
+let drawers = [], wide;
+const chartRO = new ResizeObserver(es => es.forEach(e => { const d = drawers.find(x => x.svg === e.target); if (d && e.target.isConnected && d.w !== e.target.clientWidth) { d.w = e.target.clientWidth; d.run(); } }));
+function chart(id, run) { const svg = document.getElementById(id); if (!svg) return; drawers = drawers.filter(x => x.svg !== svg && x.svg.isConnected); drawers.push({ svg, w: svg.clientWidth, run: () => run(svg) }); run(svg); chartRO.observe(svg); }
+const plot = (id, label) => `<div class="chart"><svg class="plot" id="${id}" role="img" tabindex="0" aria-label="${h(label)}"></svg></div>`;
+const table = (heads, rows, name = 'Show as a table') => `<details class="tbl"><summary>${name}</summary><div class="scroll"><table class="t"><thead><tr>${heads.map((x, i) => `<th${i ? ' class="n"' : ''} scope="col">${h(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((x, i) => i ? `<td class="n">${h(x)}</td>` : `<th scope="row">${h(x)}</th>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+
+// ---------- what needs the owner ----------
+const said = i => {
+  if (i.flag === 'held') return V.held({ sup: i.sup, old: i.oldpay, now: i.payto, amt: peso(i.amt * 100) });
+  if (i.flag === 'dup') return V.dup({ sup: i.sup, no: i.no, d: day(i.d), amt: peso(i.amt * 100) });
+  if (i.flag === 'up') return V.up({ what: i.what, old: peso(i.old * 100), now: peso(i.lines[0][2] * 100), q: i.perMonth, unit: i.unit, more: peso(rise(i)) });
+  if (i.flag === 'unclear') return V.unclear({ a: peso(i.amt * 100), b: peso(i.alt * 100) });
+};
+const toPay = i => (i.agreed || i.amt) * 100; // the old price, once the supplier agrees to keep it
+const rise = i => (i.lines[0][2] - i.old) * i.perMonth * 100;
+const missing = () => { const m = k.t.missing; return m && !k.costsIn(NOW, m.cat) ? { ...m, amt: k.cats.find(c => c.cat === m.cat).usual } : null; };
+const late = () => k.debts.filter(d => d.due < TODAY);
+const box = (...st) => k.inbox.filter(i => st.includes(i.st));
+const TONE = { held: ['r', 'shield', 'Check before you pay'], dup: ['a', 'copy', 'Sent twice'], up: ['a', 'up', 'Price went up'], unclear: ['a', 'eye', 'Hard to read'], ready: ['g', 'check', 'Ready to approve'], ok: ['g', 'check', 'In your books'], fake: ['r', 'stop', 'Stopped: fake'], dropped: ['m', 'stop', 'Copy removed'], skip: ['m', 'mail', 'Not a bill'], missing: ['a', 'clock', 'Has not come'] };
+const tag = st => { const [c, i, t] = TONE[st]; return `<span class="tag ${c}">${ic(i)}${t}</span>`; };
+
+function needs() {
+  const out = [], m = missing(), l = late(), r = box('ready');
+  const add = (st, [t, p], amt, small, go) => out.push({ st, t, p, amt, small, go });
+  box('held').forEach(i => add('held', said(i), peso(i.amt * 100), 'on hold', 'bills-' + i.id));
+  if (m) add('missing', V.missing({ word: m.word, by: m.by, amt: about(m.amt) }), about(m.amt), 'expected', 'bills-missing');
+  box('dup').forEach(i => add('dup', said(i), peso(i.amt * 100), 'already in books', 'bills-' + i.id));
+  box('up').forEach(i => add('up', said(i), peso(rise(i)), 'more a month', 'bills-' + i.id));
+  box('unclear').forEach(i => add('unclear', said(i), '', '', 'bills-' + i.id));
+  if (l.length) add('late', V.late({ n: new Set(l.map(x => x.who)).size, amt: peso(sum(l, x => x.left)), who: l[0].who, days: T0 - dn(l[0].due) }), peso(sum(l, x => x.left)), 'owed to you', 'sales');
+  if (r.length) add('ready', V.ready({ n: r.length, amt: peso(sum(r, toPay)) }), peso(sum(r, toPay)), 'to approve', 'bills-' + r[0].id);
+  return out;
+}
+
+// ---------- screens ----------
+const views = {
+  today() {
+    const n = needs(), low = lowest(f.days, T0, dn('2027-01-31')), d = f.months[0], empty = !k.sales.length && !k.bills.length;
+    const from = dn('2026-12-01'), past = Array.from({ length: T0 - from + 1 }, (_, i) => k.cashAt(ds(from + i))), next = f.days.slice(1, dn('2027-01-31') - T0 + 1).map(x => x.cash), vals = [...past, ...next];
+    const rest = d.costs - k.costsIn(NOW), est = Object.entries(d.est).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0].toLowerCase());
+    const bars = k.cats.map(c => ({ c: c.cat, had: k.costsIn(NOW, c.cat), soon: d.est[c.cat] || 0, usual: c.usual })).filter(x => x.had + x.soon > 0).sort((a, b) => b.had + b.soon - a.had - a.soon), top = Math.max(1, ...bars.map(x => x.had + x.soon));
+    const stopped = sum(k.stopped, amtOf), wait = sum(box('held', 'dup'), i => i.amt) * 100, ups = sum(box('up'), rise), kept = sum(k.kept, amtOf);
+    return {
+      html: `<section class="hero"><div class="wrap two">
+        <div><h1 id="title" tabindex="-1">Cash today ${why('cash', peso(k.cash), 'big')}</h1>
+          <p class="say">${h(V.morning({ empty, when: ds(low.n), low: low.cash, cushion: k.cushion }))}</p>
+          ${low.n > T0 && !empty ? `<button type="button" class="hlnk" data-do="why" data-k="low">Why ${day(ds(low.n))}?</button>` : ''}</div>
+        <figure><figcaption class="small" style="margin-bottom:4px">Your cash each day. Solid is what happened, dots are what is expected.</figcaption>${plot('cashchart', `Cash from 1 December to 31 January. Today ${peso(k.cash)}. Lowest ahead about ${about(low.cash)} on ${day(ds(low.n))}.`)}</figure>
+      </div></section>
+      <section class="band"><div class="wrap two">
+        <div><h2>Needs your attention today</h2>${n.length ? `<ul class="todo">${n.map(x => { const [c, i] = x.st === 'late' ? ['b', 'people'] : TONE[x.st]; return `<li><button type="button" data-do="go" data-to="${x.go}"><span class="dot ${c}">${ic(i)}</span><span><strong>${h(x.t)}</strong><p>${h(x.p)}</p></span><span class="amt">${x.amt}<small>${x.small}</small></span></button></li>`; }).join('')}</ul>` : `<p style="margin-top:12px;font-size:18px">${h(V.clear)}</p>`}</div>
+        <div><h2>December so far</h2><dl class="sums" style="margin-top:8px"><div><dt>Sales</dt><dd>${why('sales', peso(k.salesIn(NOW)))}</dd></div><div><dt>Costs</dt><dd>${why('costs', peso(k.costsIn(NOW)))}</dd></div><div><dt>Profit so far</dt><dd>${why('profit', peso(k.salesIn(NOW) - k.costsIn(NOW)))}</dd></div></dl>
+          <div class="endof"><p>Likely profit by 31 December</p>${why('end', about(d.profit), 'num')}<p class="mut">${rest > 0 ? `About ${about(rest)} of costs are still coming, mostly ${h(est.join(', ').replace(/, ([^,]*)$/, ' and $1'))}.` : 'No more costs are expected this month.'}</p></div>
+          <dl class="sums" style="margin-top:20px"><div><dt>Bills to pay</dt><dd>${why('unpaid', peso(sum(k.unpaid, x => x.left)))}</dd></div><div><dt>Customers owe you</dt><dd>${why('owed', peso(sum(k.debts, x => x.left)))}</dd></div></dl></div>
+      </div></section>
+      <section class="saved band"><div class="wrap"><h2>What it caught this month</h2><dl>
+        <div><dt>Stopped before you paid</dt><dd>${why('stopped', peso(stopped))}</dd></div><div><dt>Waiting for your answer</dt><dd>${why('waiting', peso(wait))}</dd></div><div><dt>${kept ? 'Old price kept' : 'Price rises to question'}</dt><dd>${peso(kept || ups)}${kept || ups ? ' <span style="font-size:16px;font-weight:600;letter-spacing:0">a month</span>' : ''}</dd></div><div><dt>This app</dt><dd>${peso(FEE * 100)} <span style="font-size:16px;font-weight:600;letter-spacing:0">a month</span></dd></div></dl></div></section>
+      ${bars.length ? `<section class="band"><div class="wrap"><h2>Where December’s money goes</h2><div class="key" style="margin-top:10px"><span><i class="box" style="--c:var(--costs)"></i>In your books</span><span><i class="box soft" style="--c:var(--costs)"></i>Still expected</span></div>
+        <ul class="bars">${bars.map(x => { const t = x.had + x.soon, over = x.had - x.usual; return `<li><span class="lab">${h(x.c)}${over > 2e4 && over > x.usual * .05 && x.usual ? `<small>${peso(over)} above usual</small>` : ''}</span><button type="button" class="run" data-do="why" data-k="cost:${h(x.c)}" aria-label="${h(x.c)}: ${peso(x.had)} in your books, about ${about(x.soon)} still expected">${x.had ? `<u style="width:${(x.had / top * 68).toFixed(2)}%"></u>` : ''}${x.soon ? `<u class="later" style="width:${(x.soon / top * 68).toFixed(2)}%"></u>` : ''}<span>${x.soon ? about(t) : peso(t)}</span></button></li>`; }).join('')}</ul></div></section>` : ''}`,
+      after() {
+        const ti = T0 - from, li = low.n - from, date = i => ds(from + i), same = li === ti;
+        chart('cashchart', s => drawLines(s, { n: vals.length, rows: 5, h: phone.matches ? 200 : 290, series: [{ vals, cut: ti, color: '#fff' }], ref: k.cushion ? { v: k.cushion, t: 'Your cushion ' + peso(k.cushion) } : null,
+          ticks: [{ i: 0, t: '1 Dec', a: 'start' }, { i: ti, t: '20 Dec' }, ...(s.clientWidth > 430 ? [{ i: 42, t: '12 Jan' }] : []), { i: vals.length - 1, t: '31 Jan', a: 'end' }],
+          marks: empty ? [] : [...(same ? [] : [{ i: li, v: low.cash, t: `Tightest: ${+date(li).slice(8)} ${month(date(li)).slice(0, 3)}`, fill: 'var(--amber)', ring: 'var(--field)', below: 1 }]), { i: ti, v: k.cash, t: 'Today', fill: 'var(--field)', ring: '#fff' }],
+          tip: i => `<b>${day(date(i))}</b>${i <= ti ? peso(vals[i]) : 'about ' + about(vals[i])}` }));
+      }
+    };
+  },
+
+  bills() {
+    const need = box('held', 'dup', 'up', 'unclear'), ready = box('ready'), done = box('ok', 'fake', 'dropped', 'skip'), m = missing(), owe = sum(k.unpaid, x => x.left);
+    let open = U.open; if (open === 'missing' ? !m : !k.inbox.some(i => i.id === open && i.st !== 'away')) open = null;
+    if (!open && !phone.matches) open = need[0]?.id || (m && 'missing') || ready[0]?.id || null;
+    U.shown = open;
+    const row = (id, st, name, amt, sub) => `<li><button type="button" class="bill" data-do="go" data-to="bills-${id}"${open === id ? ' aria-current="true"' : ''}><strong>${h(name)}</strong><span class="amt tnum">${amt}</span><span class="small">${tag(st)}<span>${h(sub)}</span></span></button></li>`;
+    const mail = i => row(i.id, i.st, i.sup || i.subject, i.amt ? (i.st === 'unclear' ? '?' : peso(i.st === 'ok' ? k.bills.find(b => b.id === i.bill).amt : toPay(i))) : '', (i.hand ? 'Photo, ' : 'Email, ') + day(i.got));
+    const group = (t, n, list) => list ? `<div class="group"><h2>${t}<span>${n}</span></h2><ul class="rows">${list}</ul></div>` : '';
+    return {
+      html: `<div class="wrap" style="padding-block:clamp(22px,3vw,36px)">
+        <div class="mail"><div><h1 id="title" tabindex="-1">Bills</h1><p style="margin-top:6px">Collected from <code>${h(slug(B().name))}@bills.example</code></p><p class="small mut">Simulated inbox. No real email is connected.</p></div>
+          <div class="btns">${k.t.inbox.length ? `<button type="button" class="btn ink" data-do="fetch">${ic('mail')}Check email</button>` : ''}<button type="button" class="btn" data-do="typebill">${ic('plus')}Type a bill</button></div></div>
+        <div class="split"><div>
+          ${group('Needs a decision', need.length + (m ? 1 : 0), need.slice(0, 1).map(mail).join('') + (m ? row('missing', 'missing', k.cats.find(c => c.cat === m.cat).cat + ' bill', 'about ' + about(m.amt), 'usually here by day ' + m.by) : '') + need.slice(1).map(mail).join(''))}
+          ${group('Ready to approve', ready.length, ready.map(mail).join(''))}
+          ${k.unpaid.length ? `<div class="group"><h2>To pay, soonest first<span>${peso(owe)}</span></h2><ul class="rows">${k.unpaid.map(b => `<li class="payrow"><div><strong>${h(b.sup)}</strong><p class="small mut">${peso(b.left)}${b.left < b.amt ? ' left of ' + peso(b.amt) : ''}, ${b.due < TODAY ? '<span class="tag r">late since ' + day(b.due) + '</span>' : 'due ' + day(b.due)}</p></div><button type="button" class="btn mini" data-do="pay" data-id="${b.id}" aria-label="Mark ${h(b.sup)} as paid">Mark paid</button></li>`).join('')}</ul></div>` : ''}
+          ${group('Done and skipped', done.length, done.map(mail).join(''))}
+          ${!need.length && !ready.length && !m && !k.unpaid.length && !done.length ? '<p style="margin-top:24px">No bills yet. Use “Type a bill” to add the first one.</p>' : ''}
+        </div><section id="detail" class="${U.open && open ? 'open' : ''}" aria-label="Bill">${open ? `<div class="in"><button type="button" class="back" data-do="go" data-to="bills">${ic('left')}All bills</button>${open === 'missing' ? missingView(m) : detail(k.inbox.find(i => i.id === open))}</div>` : ''}</section></div></div>`,
+      after() { document.body.style.overflow = phone.matches && U.open && open ? 'hidden' : ''; }
+    };
+  },
+
+  sales() {
+    const d = daily(k), from = T0 - 13, vals = Array.from({ length: 14 }, (_, i) => sum(k.sales.filter(s => s.d === ds(from + i)), amtOf)), hit = d.costs ? vals.filter(v => v >= d.costs).length : 0;
+    const mine = B().log.filter(a => MINE[a.a]).slice().reverse(), ex = examples();
+    return {
+      html: `<section class="hero"><div class="wrap"><h1 id="title" tabindex="-1" style="font-size:clamp(28px,5.5vw,42px);font-weight:800;line-height:1.1">Type it like a text message</h1>
+        <form class="quick" id="quick" novalidate><input id="line" maxlength="120" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="Type a sale or a cost" placeholder="${h(ex[0])}" value="${h(U.line)}">
+        <div class="chips">${ex.map(x => `<button type="button" data-do="example">${h(x)}</button>`).join('')}</div><div id="read"></div></form></div></section>
+      <section class="band"><div class="wrap two">
+        <div><h2>${d.costs ? `${hit} of the last 14 days covered the day’s costs` : 'Sales in the last 14 days'}</h2>${d.costs ? `<p class="mut" style="margin:6px 0 14px">The dashed line is ${why('even', whole(d.costs))}. That is what you need to sell each day to cover costs.</p>` : ''}
+          ${plot('daychart', 'Sales for each of the last 14 days')}${table(['Day', 'Sales'], vals.map((v, i) => [day(ds(from + i)), peso(v)]).reverse())}</div>
+        <div><h2 style="display:flex;justify-content:space-between;gap:12px">Who owes you<span class="tnum">${why('owed', peso(sum(k.debts, x => x.left)))}</span></h2>
+          ${k.debts.length ? `<ul class="rows owes">${k.debts.map(s => `<li><div><strong>${h(s.who)}</strong><p class="mut">${h(s.what || s.cat)}</p>${s.due < TODAY ? `<span class="tag r">${ic('clock')}${T0 - dn(s.due)} days late</span>` : `<span class="small mut">Due ${day(s.due)}</span>`}</div><span class="amt tnum">${peso(s.left)}</span><div class="btns"><button type="button" class="btn mini" data-do="remind" data-id="${s.id}">${ic('talk')}Reminder</button><button type="button" class="btn mini" data-do="got" data-id="${s.id}">They paid</button></div></li>`).join('')}</ul>` : '<p style="margin-top:12px">Nobody owes you right now.</p>'}
+          ${mine.length ? `<h2 style="margin-top:34px">Added by you</h2><ul class="rows">${mine.map(a => { const [name, sub, x] = MINE[a.a](a), on = a.f ? a.f.d : a.d; return `<li class="payrow"><div><strong>${h(name)}</strong><p class="small mut">${h(sub)}${on === TODAY ? '' : ', ' + day(on)}</p></div><span class="amt tnum" style="font-weight:800">${peso(x)} <button type="button" class="lnk" style="margin-left:10px" data-do="undo" data-id="${a.id}" aria-label="Remove ${h(name)}, ${peso(x)}">Remove</button></span></li>`; }).join('')}</ul>` : ''}</div>
+      </div></section>`,
+      after() {
+        chart('daychart', s => drawBars(s, { h: 250, vals, names: vals.map((_, i) => [+ds(from + i).slice(8), 'Su Mo Tu We Th Fr Sa'.split(' ')[new Date((from + i) * 864e5).getUTCDay()]]), ref: { v: d.costs || 0 }, tip: i => `<b>${day(ds(from + i))}</b>${peso(vals[i])}${d.costs ? `<br>${vals[i] >= d.costs ? 'covered the day' : whole(d.costs - vals[i]) + ' short'}` : ''}` }));
+        if (U.line) reading();
+      }
+    };
+  },
+
+  ahead() {
+    const b = buyNow(), d = daily(k);
+    return {
+      html: `<section class="hero"><div class="wrap two top0"><form class="buy" id="buy">
+          <h1 id="title" tabindex="-1" style="font-size:clamp(30px,6vw,46px);font-weight:800;line-height:1.08">Can I buy it?</h1>
+          <div class="grid2"><label class="f">What<input id="bitem" maxlength="40" value="${h(b.item)}"></label><label class="f">Price in pesos<input id="bprice" class="money" inputmode="decimal" maxlength="14" value="${h(b.price)}"></label></div>
+          <div><p class="small" style="margin-bottom:6px;font-weight:600">How you pay</p>${seg('How you pay', 'times', [[1, 'All at once'], [3, '3 months'], [6, '6 months'], [12, '12 months']], b.times)}</div>
+          <div><p class="small" style="margin-bottom:6px;font-weight:600">If sales are</p>${seg('If sales are', 'mult', [[.8, '20% lower'], [1, 'As usual'], [1.2, '20% higher']], U.mult)}</div></form>
+        <div><div id="answer" aria-live="polite"></div><figure id="buyfig"><figcaption class="small" id="buycap" style="margin-bottom:4px"></figcaption><div class="key" id="buykey" style="color:inherit;margin-top:6px"><span><i style="--c:#fff"></i>Not buying</span><span><i style="--c:var(--amber)"></i>Buying now</span></div>${plot('buychart', 'Cash for the months ahead, with and without buying')}</figure></div></div></section>
+      <section class="band"><div class="wrap"><h2 id="sixtitle"></h2><p class="mut" style="margin:6px 0 16px">Profit is before you take money home. This is based on your average day in the last ${k.paceDays} days, ${why('pace', peso(Math.round(k.pace / 100) * 100))}, and your usual costs. It is a guess, not a promise. Money customers still owe you is not counted until it comes.</p>
+        <div class="two"><div><div class="key"><span><i style="--c:var(--sales)"></i>Sales</span><span><i style="--c:var(--costs)"></i>Costs</span><span><i style="--c:var(--profit)"></i>Profit</span><span><i class="dash" style="--c:var(--mut)"></i>Expected</span></div>${plot('sixchart', 'Sales, costs and profit by month')}<div id="sixtable"></div></div>
+        <div><h3>Try changes</h3><p class="mut small" style="margin:4px 0 14px">Your books stay the same. The answer above moves too.</p><div class="lev">
+          <label class="f"><span>Sales change each month<output id="ogrow"></output></span><input type="range" id="lgrow" min="-5" max="5" step="0.5" value="${U.grow * 100}"></label>
+          <label class="f"><span>New monthly cost<output id="oextra"></output></span><input type="range" id="lextra" min="0" max="40000" step="1000" value="${U.extra / 100}"><small>For example, one more staff member</small></label>
+          <label class="f"><span>You take home each month<output id="odraw"></output></span><input type="range" id="ldraw" min="0" max="${Math.max(80000, k.usualDraw / 50)}" step="1000" value="${(U.draw ?? k.usualDraw) / 100}"></label>
+        </div><button type="button" class="lnk" data-do="unlever" style="margin-top:8px">Reset these</button>
+          <div class="lev" style="border-top:1px solid var(--rule);margin-top:14px;padding-top:18px"><label class="f"><span>Cushion you always keep<output id="ocush"></output></span><input type="range" id="lcush" min="0" max="${Math.max(150000, k.cushion / 50)}" step="5000" value="${k.cushion / 100}"><small>Saved, and used on every screen</small></label></div></div></div></div></section>
+      ${d.costs ? `<section class="band" style="background:var(--soft)"><div class="wrap"><h2>${d.pace >= d.home ? 'Your usual day covers costs and your take-home' : d.pace >= d.costs ? 'Your usual day covers costs, but not your take-home' : 'Your usual day does not cover costs'}</h2>
+        <div class="gauge" id="gauge" role="img" aria-label="You sell about ${whole(d.pace)} a day. ${whole(d.costs)} covers costs. ${whole(d.home)} also covers your take-home."></div>
+        <p>Sell ${why('even', whole(d.costs))} a day to cover costs. Sell ${why('evenhome', whole(d.home))} a day to also take home ${peso(k.usualDraw)} a month.</p></div></section>` : ''}`,
+      after() { aheadOut(); if (d.costs) { gauge(d); wide = new ResizeObserver(() => gauge(d)); wide.observe($('#gauge')); } }
+    };
+  },
+
+  reports() {
+    const m = U.month, s = k.salesIn(m), c = k.costsIn(m), b = bridge(k, m), pc = x => s ? (x / s * 100).toFixed(1) + '%' : '', three = vatLine(k, f), names = V.bridge(b), name = MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + (m === NOW ? ', to the 20th' : '');
+    const months = Array.from({ length: 13 }, (_, i) => addM(NOW, -i)), line = (t, x) => `<tr><th scope="row">${h(t)}</th><td class="n">${peso(x)}</td><td class="n mut">${pc(x)}</td></tr>`;
+    const signed = x => (x > 0 ? '+' : '') + peso(x), part = (t, x, sub) => `<tr><th scope="row">${t}${sub ? `<br><span class="small mut">${sub}</span>` : ''}</th><td class="n">${signed(x)}</td></tr>`;
+    return {
+      html: `<div class="wrap" style="padding-block:clamp(22px,3vw,36px)"><p class="printonly"><b>${h(B().name)}</b>. Sample numbers from a demo.</p>
+        <div class="mail"><h1 id="title" tabindex="-1">Reports</h1><label class="f noprint" style="width:240px">Month<select id="rmonth">${opts(months.map(x => [x, MON[+x.slice(5) - 1] + ' ' + x.slice(0, 4)]), m)}</select></label></div>
+        <div class="two even" style="margin-top:26px"><div><h2>Profit and loss, ${h(name)}</h2><table class="t" style="margin-top:8px"><thead><tr><th scope="col"></th><th class="n" scope="col">Pesos</th><th class="n" scope="col">Share of sales</th></tr></thead><tbody>
+          <tr class="head"><th scope="row" colspan="3">Sales</th></tr>${[...new Set(k.sales.map(x => x.cat))].map(x => [x, k.salesIn(m, x)]).filter(x => x[1]).map(x => line(...x)).join('')}<tr class="sum"><th scope="row">Total sales</th><td class="n">${peso(s)}</td><td class="n">${pc(s)}</td></tr>
+          <tr class="head"><th scope="row" colspan="3">Costs</th></tr>${k.cats.map(x => [x.cat, k.costsIn(m, x.cat)]).filter(x => x[1]).sort((x, y) => y[1] - x[1]).map(x => line(...x)).join('')}<tr class="sum"><th scope="row">Total costs</th><td class="n">${peso(c)}</td><td class="n">${pc(c)}</td></tr>
+          <tr class="sum"><th scope="row">Profit</th><td class="n">${peso(s - c)}</td><td class="n">${pc(s - c)}</td></tr></tbody></table><p class="small mut" style="margin-top:10px">Amounts include VAT if any. Your take-home is not a cost, so it is not here.</p></div>
+        <div><h2>Why cash moved differently</h2><table class="t" style="margin-top:8px"><tbody>
+          <tr class="sum"><th scope="row">Cash at the start</th><td class="n">${peso(b.from)}</td></tr>${part('Profit', b.profit)}${part(names[1], b.owe, b.owe > 0 ? 'You have the goods, and the cash is still with you' : b.owe < 0 ? 'You paid older bills' : 'No change')}${part(names[2], b.owed, b.owed > 0 ? 'Some paid what they owed' : b.owed < 0 ? 'You sold it, but the money has not come' : 'No change')}${part('You took home', b.home)}<tr class="sum"><th scope="row">Cash at the end</th><td class="n">${peso(b.to)}</td></tr></tbody></table>
+          <h2 style="margin-top:38px">The ₱3 million line</h2><p style="margin-top:8px">You sold ${why('year', peso(three.year))} in the last 12 months. ${three.passed ? 'You are past ₱3 million.' : three.when ? `At this pace you pass ₱3 million around ${month(three.when)} ${three.when.slice(0, 4)}.` : 'At this pace you stay under ₱3 million for the next six months.'}</p>
+          <div style="height:14px;background:var(--soft2);border-radius:3px;margin:14px 0 8px" aria-hidden="true"><div style="height:100%;border-radius:3px;background:var(--sales);width:${Math.min(100, three.year / VAT_LINE).toFixed(1)}%"></div></div><p class="small mut">Past that line, VAT registration usually applies. The BIR can change the amount every three years, so ask your accountant for the current one. This is not tax advice.</p>
+          <div class="noprint"><h2 style="margin-top:38px">For your bookkeeper</h2><p class="mut" style="margin:6px 0 14px">Files open in Excel or Google Sheets.</p><div class="btns"><button type="button" class="btn" data-do="file" data-v="entries">${ic('save')}All entries</button><button type="button" class="btn" data-do="file" data-v="profit">${ic('save')}Profit by month</button><button type="button" class="btn" data-do="file" data-v="open">${ic('save')}Unpaid and unapproved</button><button type="button" class="btn" data-do="print">${ic('print')}Print</button></div></div>
+        </div></div></div>`
+    };
+  }
+};
+
+// ---------- a bill, its document and what was read from it ----------
+const papers = i => {
+  const mk = (f, t) => `<mark data-f="${f}">${t}</mark>`, total = peso(i.amt * 100);
+  let sum1 = mk('amt', total);
+  if (i.alt) { const a = peso(i.amt * 100), b = peso(i.alt * 100), n = [...a].findIndex((c, j) => c !== b[j]); sum1 = mk('amt', `${a.slice(0, n)}<span class="smudge">${a[n]}<i>${b[n]}</i></span>${a.slice(n + 1)}`); }
+  return `<figure class="paper${i.hand ? ' hand' : ''}" aria-label="Sample document"><header><b>${mk('sup', h(i.sup))}</b><span>${i.hand ? 'No. ' : 'Bill no. '}${mk('no', h(i.no))}<br>${mk('d', day(i.d) + ' ' + i.d.slice(0, 4))}</span></header>
+    ${i.hand ? '' : `<p>To: ${h(B().name)}<br>Due: ${mk('due', day(i.due) + ' ' + i.due.slice(0, 4))}</p>`}
+    <table>${i.hand ? '' : '<thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th></tr></thead>'}<tbody>${i.lines.map(l => i.hand ? `<tr><td>${h(l[0])}${l[1] > 1 ? ' x' + l[1] : ''}</td><td class="n">${(l[1] * l[2]).toLocaleString('en-US')}</td></tr>` : `<tr><td>${h(l[0])}</td><td class="n">${l[1]}</td><td class="n">${i.flag === 'up' ? mk('price', l[2].toLocaleString('en-US')) : l[2].toLocaleString('en-US')}</td><td class="n">${(l[1] * l[2]).toLocaleString('en-US')}</td></tr>`).join('')}</tbody></table>
+    <div class="tot"><span>Total</span>${sum1}</div>${i.hand ? '' : `<p style="margin-top:8px">Pay to: ${mk('payto', h(i.payto))}</p>`}${i.note ? `<p style="margin-top:8px">${h(i.note)}</p>` : ''}<p class="sam">Made-up document for this demo</p></figure>`;
+};
+const billForm = (i, go) => { const amt = i.st === 'unclear' ? (U.pick ? String(U.pick) : '') : String(toPay(i) / 100); return `<form id="bform" data-id="${i.id}" novalidate><div class="grid2">
+    <label class="f wide">Supplier<input name="sup" maxlength="60" value="${h(i.sup)}"></label><label class="f">Bill number<input name="no" maxlength="30" value="${h(i.no)}"></label><label class="f">Amount in pesos<input name="amt" class="money" inputmode="decimal" maxlength="14" value="${h(amt)}"></label>
+    <label class="f">Bill date<input type="date" name="d" max="${TODAY}" value="${i.d}"></label><label class="f">Due date<input type="date" name="due" value="${i.due}"></label><label class="f wide">Kind of cost<select name="cat">${opts(kinds(), i.cat)}</select></label></div>
+    ${i.paid ? '<p class="small mut" style="margin-top:12px">Paid in cash on the day, so it will not show under “To pay”.</p>' : ''}<p class="err" role="alert" style="margin-top:12px"></p><button class="btn go" style="margin-top:14px;width:100%">${go}</button></form>`; };
+const origin = i => `<p class="small mut">${i.hand ? 'Photo from your phone' : `From ${h(i.from)}<br>“${h(i.subject)}”`}, ${day(i.got)}</p>`;
+const both = (i, right) => `<div class="pair"><div>${papers(i)}</div><div>${right}</div></div>`;
+const readNote = '<p class="small mut" style="margin-bottom:12px">What was read from the document. Tap a box to see where it came from. In this demo the reading is prepared in advance.</p>';
+function differs(a, b) { // marks the letters that changed in a look-alike address
+  return [...a].map((c, i) => c === b[i] ? h(c) : `<mark>${h(c)}</mark>`).join('');
+}
+function detail(i) {
+  const s = i.st, note = (c, icon, t, p, more = '') => `<div class="note ${c}"><h2>${ic(icon)}${h(t)}</h2><p>${h(p)}</p>${more}</div>`;
+  if (s === 'skip') return note('m', 'mail', 'Not a bill', i.why + ' It was left out of your books.') + origin(i);
+  if (s === 'held') {
+    const times = k.pays.filter(p => k.bills.find(b => b.id === p.bill)?.sup === i.sup).length, [t, p] = said(i);
+    const dip = lowest(f.days, T0, dn('2027-01-31')), low = V.heldLow({ low: dip.cash - i.amt * 100, when: ds(dip.n), cushion: k.cushion });
+    return note('r', 'shield', t, p, `<dl class="cmp"><div><dt>Before</dt><dd>${h(cap(i.oldpay))}<br><span class="small" style="font-weight:500">used ${times} times</span></dd></div><div><dt>This bill</dt><dd><mark>${h(i.payto)}</mark></dd></div><div><dt>Usual sender</dt><dd>${h(i.usual)}</dd></div><div><dt>This sender</dt><dd>${differs(i.from, i.usual)}</dd></div></dl><p><b>${h(low)}</b></p>
+      <ol class="steps"><li>Call the number you already have, not one on this bill.</li><li>Ask: “Did you change your account?”</li></ol><div class="btns"><button type="button" class="btn bad" data-do="fake" data-id="${i.id}">They said it is fake</button><button type="button" class="btn" style="background:var(--bg)" data-do="real" data-id="${i.id}">They said it is real</button></div>`) + both(i, `${origin(i)}<p style="margin-top:14px">It stays out of your books and out of “To pay” until you answer.</p>`);
+  }
+  if (s === 'dup') { const [t, p] = said(i), first = k.bills.find(b => b.no === i.no && b.sup === i.sup);
+    return note('a', 'copy', t, p, `<dl class="cmp"><div><dt>In your books</dt><dd>${h(i.no)}, ${peso(first ? first.amt : i.amt * 100)}, ${day(i.d)}</dd></div><div><dt>This email</dt><dd>${h(i.no)}, ${peso(i.amt * 100)}, ${day(i.d)}<br><span class="small" style="font-weight:500">sent again on ${day(i.got)}</span></dd></div></dl><div class="btns"><button type="button" class="btn ink" data-do="dup" data-id="${i.id}">Remove this copy</button><button type="button" class="btn" style="background:var(--bg)" data-do="notdup" data-id="${i.id}">It is a different bill</button></div>`) + both(i, origin(i)); }
+  if (s === 'up') { const [t, p] = said(i);
+    return note('a', 'up', t, p, `<dl class="cmp"><div><dt>Last time</dt><dd>${peso(i.old * 100)} each</dd></div><div><dt>This bill</dt><dd>${peso(i.lines[0][2] * 100)} each, ${((i.lines[0][2] / i.old - 1) * 100).toFixed(0)}% more</dd></div></dl><div class="btns"><button type="button" class="btn ink" data-do="askprice" data-id="${i.id}">${ic('talk')}Write to the supplier</button><button type="button" class="btn" style="background:var(--bg)" data-do="kept" data-id="${i.id}">They kept the old price</button></div>`) + both(i, readNote + billForm(i, 'Approve at the new price')); }
+  if (s === 'unclear') { const [t, p] = said(i);
+    return note('a', 'eye', t, p, `<div class="pick">${[i.amt, i.alt].map(a => `<button type="button" class="opt" data-do="pick" data-v="${a}" aria-pressed="${U.pick === a}"><b>${peso(a * 100)}</b>${a === i.amt ? 'matches the lines' : 'does not match'}</button>`).join('')}</div>`) + both(i, readNote + billForm(i, 'Approve')); }
+  if (s === 'ready') {
+    const a = B().log.find(x => x.i === i.id && ['real', 'notdup', 'kept'].includes(x.a)), back = a ? `<div class="btns"><button type="button" class="btn" style="background:var(--bg)" data-do="undo" data-id="${a.id}">Change my answer</button></div>` : '';
+    return `<div><h2>${h(i.sup)}</h2>${origin(i)}</div>` + (!a ? '' : a.a === 'real' ? note('a', 'shield', 'You confirmed this account', 'You said the supplier confirmed the change. Check the amount before you approve.', back) : a.a === 'notdup' ? note('a', 'copy', 'You said it is a different bill', 'Its number is already used in your books. Type the right number before you approve.', back) : note('g', 'check', 'Old price kept', `You said the supplier agreed to ${peso(i.old * 100)} each. The amount to approve is now ${peso(toPay(i))}. That is ${peso(rise(i))} less every month. The paper below still says ${peso(i.amt * 100)}, so ask them for a corrected bill.`, back)) + both(i, readNote + billForm(i, 'Approve'));
+  }
+  if (s === 'ok') {
+    const b = k.bills.find(x => x.id === i.bill), left = k.unpaid.find(x => x.id === i.bill), mine = B().log.filter(x => x.a === 'pay' && x.b === i.bill);
+    return note('g', 'check', 'In your books', `${peso(b.amt)} was added to ${b.cat}, dated ${day(b.d)}. ` + (left ? `${peso(left.left)} is still to pay, due ${day(b.due)}.` : 'It is paid.'), `<div class="btns">${left ? `<button type="button" class="btn ink" data-do="pay" data-id="${b.id}">Mark paid</button>` : ''}${mine.length ? mine.map(x => `<button type="button" class="btn" style="background:var(--bg)" data-do="undo" data-id="${x.id}">Undo the ${peso(x.amt)} payment</button>`).join('') : `<button type="button" class="btn" style="background:var(--bg)" data-do="undo" data-id="${i.bill}">Take it out again</button>`}</div>`) + both(i, origin(i)); }
+  const a = B().log.find(x => x.i === i.id && ['fake', 'dup'].includes(x.a));
+  return note(s === 'fake' ? 'r' : 'm', 'stop', s === 'fake' ? 'Stopped before you paid' : 'Copy removed', `${peso(i.amt * 100)} to ${i.sup} was never added to your books.` + (s === 'fake' ? ' Tell the real supplier that someone is using their name.' : ''), `<div class="btns"><button type="button" class="btn" style="background:var(--bg)" data-do="undo" data-id="${a.id}">Change my answer</button></div>`) + both(i, origin(i));
+}
+function missingView(m) {
+  const [t, p] = V.missing({ word: m.word, by: m.by, amt: about(m.amt) }), past = Array.from({ length: 5 }, (_, i) => k.bills.find(b => b.cat === m.cat && b.d.slice(0, 7) === addM(NOW, -i - 1))).filter(Boolean);
+  return `<div class="note a"><h2>${ic('clock')}${h(t)}</h2><p>${h(p)}</p><p>Late payment can mean a penalty or a cut line.</p><div class="btns"><button type="button" class="btn ink" data-do="askbill">${ic('talk')}Ask for the bill</button><button type="button" class="btn" style="background:var(--bg)" data-do="typebill" data-cat="${h(m.cat)}">It came on paper</button></div></div>
+    <div><h3>When it usually comes</h3><table class="t" style="margin-top:6px"><tbody>${past.map(b => `<tr><th scope="row">${day(b.d)}</th><td class="n">${peso(b.amt)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+// ---------- typing a sale or a cost ----------
+const MINE = { // what the owner typed in: name, small line, pesos in or out
+  sale: a => [a.cat, 'Sale, ' + HOW[a.how] + (a.who ? ', ' + a.who : ''), a.amt], bill: a => [a.f.sup, 'Cost, ' + a.f.cat, -a.f.amt], draw: a => ['You took home', 'Not a cost', -a.amt],
+  pay: a => [k.bills.find(b => b.id === a.b).sup, 'Bill paid, ' + HOW[a.how], -a.amt], got: a => [k.sales.find(x => x.id === a.s).who, 'Paid you, ' + HOW[a.how], a.amt]
+};
+const examples = () => ['sold 3500 gcash', k.type === 'gym' ? 'sold 2,400 cash walk-in' : k.type === 'cafe' ? 'sold 2,400 cash food' : 'sold 2,400 cash', 'spent 450 ice', 'Ana owes 600'];
+function reading() {
+  const r = readLine(U.line, k.t, k.debts), el = $('#read'); if (!el) return;
+  if (!r) { el.innerHTML = U.line.trim() ? '<p class="hint">Now add the amount, like “sold 3500 gcash”.</p>' : ''; U.entry = null; return; }
+  const name = r.who || r.what;
+  U.entry = { kind: r.kind, amt: r.amt ? num(r.amt).replace(/\.00$/, '') : '', how: r.how, who: r.who, scat: r.cat, ccat: r.cost.find(c => kinds().includes(c)) || 'Other costs', sup: name ? cap(name) : 'Cash purchase', due: r.due || ds(T0 + 10), d: r.d, debt: r.debt || (k.debts.length === 1 ? k.debts[0].id : ''), ask: r.ask, picks: r.picks };
+  entryBox();
+}
+function entryBox() {
+  const e = U.entry, kind = e.kind, f = (id, t, x) => `<label class="f">${t}${x.replace('<input', `<input id="${id}" data-e="${id.slice(1)}"`).replace('<select', `<select id="${id}" data-e="${id.slice(1)}"`)}</label>`, v = x => `value="${h(x)}"`;
+  const is = [['sale', 'Sale'], ['cost', 'Cost'], ['got', 'A customer paid an old balance'], ['draw', 'You took money home']].filter(x => x[0] !== 'got' || k.debts.length || kind === 'got'), how = Object.entries(HOW).filter(x => x[0] !== 'credit' || kind !== 'got');
+  $('#read').innerHTML = `<div class="read"><p><b>${e.ask ? 'Check this first.' : 'This is what I understood.'}</b> ${e.ask ? h(e.ask) : 'Change anything that is wrong, then save.'}</p>
+    ${e.picks.length ? `<div class="pick">${e.picks.map(x => `<button type="button" class="opt" data-do="total" data-v="${x.v}" aria-pressed="${centavos(e.amt) === x.v}"><b>${peso(x.v)}</b>${h(x.t)}</button>`).join('')}</div>` : ''}<div class="grid2">
+    ${f('ekind', 'What is it', `<select>${kind ? '' : '<option value="">Choose one</option>'}${opts(is, kind)}</select>`)}${f('eamt', 'Amount in pesos', `<input class="money" inputmode="decimal" maxlength="14" ${v(e.amt)}>`)}
+    ${kind === 'sale' ? f('escat', 'What you sold', `<select>${opts(k.t.sales.map(c => c.cat), e.scat)}</select>`) : ''}${kind === 'cost' ? f('esup', 'Paid to, or for what', `<input maxlength="60" ${v(e.sup)}>`) + f('eccat', 'Kind of cost', `<select>${opts(kinds(), e.ccat)}</select>`) : ''}${kind === 'got' ? f('edebt', 'Who paid', `<select><option value="">Choose one</option>${opts(k.debts.map(x => [x.id, x.who + ', owes ' + peso(x.left)]), e.debt)}</select>`) : ''}
+    ${kind && kind !== 'draw' ? f('ehow', 'How it was paid', `<select>${e.how ? '' : '<option value="">Choose one</option>'}${opts(how, e.how)}</select>`) : ''}${kind === 'sale' && e.how === 'credit' ? f('ewho', 'Who owes you', `<input maxlength="40" ${v(e.who)}>`) : ''}${['sale', 'cost'].includes(kind) && e.how === 'credit' ? f('edue', 'Due date', `<input type="date" min="${TODAY}" ${v(e.due)}>`) : ''}
+    ${kind ? f('ed', 'Date', `<input type="date" min="${FIRST}" max="${TODAY}" ${v(e.d)}>`) : ''}
+  </div><p class="err" id="lineerr" role="alert"></p><button class="btn go">Save</button><p class="small mut">Fixed word rules do this in the demo. The real app would use AI.</p></div>`;
+}
+function saveEntry() {
+  const e = U.entry, stop = (t, id) => { const x = $('#lineerr'); x.textContent = t; if (id) $(id).focus(); x.scrollIntoView({ block: 'nearest' }); };
+  if (!e) { reading(); $('#line').focus(); return; }
+  if (!e.kind) return stop('Choose what this is first.', '#ekind');
+  if (e.picks.length && !e.amt) return stop('Choose the right amount first.');
+  if (e.kind === 'got' && !e.debt) return stop('Choose who paid.', '#edebt');
+  if (e.kind !== 'draw' && !e.how && centavos(e.amt) > 0) return stop('Choose how it was paid.', '#ehow'); // a missing amount is asked for first
+  const amt = centavos(e.amt), credit = e.how === 'credit', was = k.debts.find(x => x.id === e.debt), a = {
+    sale: { a: 'sale', amt, cat: e.scat, how: e.how, on: e.d, ...(credit ? { who: e.who.trim(), what: e.scat, due: e.due } : {}) }, draw: { a: 'draw', amt, on: e.d }, got: { a: 'got', s: e.debt, amt, how: credit ? 'cash' : e.how, on: e.d },
+    cost: { a: 'bill', f: { sup: e.sup.trim(), no: '', d: e.d, due: credit ? e.due : e.d, cat: e.ccat, amt }, ...(credit ? {} : { paid: e.how }) } }[e.kind];
+  const r = act(B(), a); if (r.why) return stop(r.why);
+  U.line = ''; U.entry = null; const cash = () => peso(derive(B()).cash);
+  done({ sale: credit ? `Saved. ${a.who} owes you ${peso(amt)}.` : `Sale saved. Cash is now ${cash()}.`, draw: 'Saved. It lowers cash, not profit.', got: `Saved. ${was?.who} paid you ${peso(amt)}.`, cost: credit ? 'Cost saved. It is under “To pay” in Bills.' : `Cost saved. Cash is now ${cash()}.` }[e.kind], r.id); $('#line')?.focus({ preventScroll: true });
+}
+
+// ---------- looking ahead ----------
+const trying = times => forecast(k, { mult: U.mult, grow: U.grow, extra: U.extra, draw: U.draw ?? k.usualDraw, until: addM(HORIZON, times - 1) });
+function canBuy(days, price, times) { // the answer, its reason, and whether collecting what customers owe would change it
+  const a = afford(days, price, times, k.cushion), already = a.without.cash < k.cushion, yes = a.now.low.cash >= k.cushion, low = already ? a.without : a.now.low, first = a.first && ds(a.first.s), owed = sum(k.debts, x => x.left);
+  const p = !yes && owed && afford(days.map(d => ({ n: d.n, cash: d.cash + owed })), price, times, k.cushion).first;
+  return { a, already, yes, first, low: low.cash, when: ds(low.n), cushion: k.cushion, paid: p && (!a.first || p.s < a.first.s) ? V.ifPaid({ owed, now: p.s === T0, first: ds(p.s) }) : '' };
+}
+function aheadOut() {
+  const b = buyNow(), price = centavos(b.price), g = trying(b.times);
+  $('#ogrow').textContent = (U.grow > 0 ? '+' : U.grow < 0 ? '\u2212' : '') + Math.abs(U.grow * 100) + '%'; $('#oextra').textContent = peso(U.extra); $('#odraw').textContent = peso(U.draw ?? k.usualDraw); $('#ocush').textContent = peso(k.cushion);
+  const months = g.months.filter(x => x.m <= HORIZON), six = months.slice(1), prof = sum(six, x => x.profit), none = (t, p) => { $('#answer').innerHTML = `<p class="answer">${t}</p><p class="say" style="margin:10px 0 14px">${p}</p>`; $('#buyfig').hidden = true; };
+  $('#sixtitle').textContent = `Likely profit, January to June: ${prof < 0 ? 'a loss of ' : ''}about ${about(Math.abs(prof))}`;
+  if (!k.sales.length && !k.cash) none('Add some sales first', 'The app needs a few days of sales and costs before it can answer this.');
+  else if (!price) none('Type a price', 'Use numbers only, like 85000.');
+  else {
+    $('#buyfig').hidden = false;
+    const c = canBuy(g.days, price, b.times), w = c.a.now.days, n = w.length, far = n > 200;
+    $('#answer').innerHTML = `<p class="answer">${c.already ? 'Not now' : c.yes ? 'Yes, on these numbers' : c.first ? 'Wait until about ' + day(c.first) : 'Not before July'}</p><p class="say" style="margin:10px 0 14px">${h(V.a4(c)[1])}</p>${c.paid ? `<p class="say" style="margin:0 0 6px">${h(c.paid)}</p><button type="button" class="hlnk" data-do="go" data-to="sales">See who owes you</button>` : ''}`;
+    $('#buycap').textContent = `Expected cash, day by day, to ${day(ds(c.a.now.end))}` + (b.times > 1 ? `. All ${b.times} payments are counted.` : '');
+    chart('buychart', s => { const wide = s.clientWidth > 430; $('#buykey').hidden = wide; drawLines(s, { n, h: phone.matches ? 220 : 260, right: wide ? 92 : 14, series: [{ vals: g.days.slice(0, n).map(x => x.cash), color: '#fff', end: wide ? 'Not buying' : '' }, { vals: w.map(x => x.cash), color: 'var(--amber)', end: wide ? 'Buying now' : '' }], ref: k.cushion ? { v: k.cushion, t: 'Your cushion ' + peso(k.cushion), color: '#fff' } : null,
+      ticks: w.map((x, i) => ({ i, d: ds(x.n) })).filter(x => x.d.slice(8) === '01').filter((_, i) => !far || i % 2 === 0).map(x => ({ i: x.i, t: month(x.d).slice(0, 3) })), tip: i => `<b>${day(ds(w[i].n))}</b>Not buying: ${about(g.days[i].cash)}<br>Buying now: ${about(w[i].cash)}` }); });
+  }
+  const hist = [-5, -4, -3, -2, -1].map(i => addM(NOW, i)).map(m => ({ m, sales: k.salesIn(m), costs: k.costsIn(m), profit: k.salesIn(m) - k.costsIn(m) })), all = [...hist, ...months], mn = m => month(m + '-01').slice(0, 3);
+  chart('sixchart', s => { const wide = s.clientWidth > 430; drawLines(s, { n: all.length, h: 290, right: wide ? 62 : 14, series: [['sales', 'Sales'], ['costs', 'Costs'], ['profit', 'Profit']].map(([key, t]) => ({ vals: all.map(x => x[key]), cut: 4, color: `var(--${key})`, end: wide ? t : '' })), ticks: all.map((x, i) => ({ i, t: mn(x.m) })).filter((_, i) => wide || i % 2 === 1),
+    tip: i => `<b>${month(all[i].m + '-01')} ${all[i].m.slice(0, 4)}${i > 4 ? ', expected' : ''}</b>Sales ${i > 4 ? about(all[i].sales) : peso(all[i].sales)}<br>Costs ${i > 4 ? about(all[i].costs) : peso(all[i].costs)}<br>Profit ${i > 4 ? about(all[i].profit) : peso(all[i].profit)}` }); });
+  const was = $('#sixtable details')?.open;
+  $('#sixtable').innerHTML = table(['Month', 'Sales', 'Costs', 'Profit', 'Cash at end'], months.map(x => [mn(x.m) + ' ' + x.m.slice(0, 4), about(x.sales), about(x.costs), about(x.profit), about(x.end)])); if (was) $('#sixtable details').open = true;
+}
+function gauge(d) {
+  const el = $('#gauge'), W = el.clientWidth, top = Math.max(d.pace, d.home) * 1.08, at = x => x / top * W;
+  el.innerHTML = `<u style="width:${at(d.pace)}px"></u><em style="left:${at(d.costs)}px"></em><em style="left:${at(d.home)}px"></em><span><b>${whole(d.pace)}</b> is your usual day</span><span><b>${whole(d.costs)}</b><br>covers costs</span><span><b>${whole(d.home)}</b><br>and your take-home</span>`;
+  const [a, b, c] = $$('span', el), put = (s, x, y) => { x = Math.max(0, Math.min(W - s.offsetWidth, x)); s.style.left = x + 'px'; s.style.top = y + 'px'; return x; };
+  put(a, at(d.pace) - a.offsetWidth, -28); b.style.textAlign = 'right'; const bx = put(b, at(d.costs) + 3 - b.offsetWidth, 32), cx = put(c, at(d.home), 32), low = bx + b.offsetWidth + 10 > cx;
+  if (low) { c.style.textAlign = 'right'; put(c, at(d.home) + 3 - c.offsetWidth, 76); } el.style.marginBottom = (low ? 104 : 60) + 'px'; // two rows when the names would touch
+}
+
+// ---------- the entries behind a number ----------
+const WHY = {
+  cash() { const b = bridge(k, NOW), s = k.inM(k.sales, NOW).filter(x => x.how !== 'credit'), p = k.inM(k.pays, NOW); return { t: 'Cash today', how: 'Cash at the start of December, plus money in, minus money out.', rows: [['Cash at the start of 1 December', '', b.from], ['Sales paid on the day', s.length + ' entries', sum(s, amtOf)], ['Customers who paid later', '', sum(k.inM(k.gots, NOW), amtOf)], ['Costs and bills paid', p.length + ' payments', -sum(p, amtOf)], ['You took home', '', -k.drawsIn(NOW)]], total: k.cash }; },
+  sales() { return { t: 'Sales in December', how: 'Every sale from 1 to 20 December, newest first.', rows: newest(k.inM(k.sales, NOW)).map(s => [s.who || s.cat, day(s.d) + ', ' + HOW[s.how], s.amt]), total: k.salesIn(NOW) }; },
+  costs() { return { t: 'Costs in December', how: 'Every approved bill and cost dated 1 to 20 December.', rows: newest(k.inM(k.bills, NOW)).map(b => [b.sup, day(b.d) + ', ' + b.cat, b.amt]), total: k.costsIn(NOW) }; },
+  profit() { return { t: 'Profit so far', how: 'Sales minus costs, 1 to 20 December.', rows: [['Sales', '', k.salesIn(NOW)], ['Costs', '', -k.costsIn(NOW)]], total: k.salesIn(NOW) - k.costsIn(NOW) }; },
+  end() { const d = f.months[0]; return { t: 'Likely profit by 31 December', how: `Profit so far, plus 11 more days at this month’s pace, minus costs that usually still come.`, rows: [['Profit so far', '', k.salesIn(NOW) - k.costsIn(NOW)], ['Sales, 21 to 31 December', 'about ' + peso(Math.round(k.decPace / 100) * 100) + ' a day', d.ahead], ...Object.entries(d.est).sort((a, b) => b[1] - a[1]).map(([c, x]) => [c, 'still expected', -x])], total: d.profit, est: true }; },
+  unpaid() { return { t: 'Bills to pay', how: 'Approved bills that are not fully paid.', rows: k.unpaid.map(b => [b.sup, 'due ' + day(b.due), b.left]), total: sum(k.unpaid, x => x.left) }; },
+  owed() { return { t: 'Customers owe you', how: 'Sales that were not paid on the day.', rows: k.debts.map(s => [s.who, 'due ' + day(s.due), s.left]), total: sum(k.debts, x => x.left) }; },
+  stopped() { return { t: 'Stopped before you paid', how: 'Only bills that you confirmed as fake or sent twice. You might have spotted them yourself, so this is not the same as money saved.', rows: k.stopped.map(s => [s.what, '', s.amt]), total: sum(k.stopped, amtOf), none: 'Nothing yet. Answer the warnings under Bills first.' }; },
+  waiting() { const w = box('held', 'dup'); return { t: 'Waiting for your answer', how: 'These are not in your books. They may be fine, so they are not counted as savings.', rows: w.map(i => [i.sup, TONE[i.st][2], i.amt * 100]), total: sum(w, i => i.amt) * 100, none: 'Nothing is waiting.' }; },
+  year() { const ms = Array.from({ length: 13 }, (_, i) => addM('2025-12', i)), rows = ms.map(m => [MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4), m === '2025-12' ? 'from the 21st' : m === NOW ? 'to the 20th' : '', sum(k.inM(k.sales, m).filter(s => s.d > '2025-12-20'), amtOf)]); return { t: 'Sales in the last 12 months', how: '21 December 2025 to 20 December 2026.', rows: rows.reverse(), total: k.year }; },
+  pace() { const t = sum(k.sales.filter(s => dn(s.d) > T0 - k.paceDays), amtOf); return { t: 'Your usual day', how: 'All sales in the last ' + k.paceDays + ' days, divided by ' + k.paceDays + '.', rows: [['Sales in those days', '', t]], total: Math.round(k.pace / 100) * 100, calc: 'A usual day' }; },
+  even() { const d = daily(k); return { t: 'What a day must sell to cover costs', how: `Costs that stay the same each month, shared over ${d.n} days. Stock takes ${(d.share * 100).toFixed(1)}% of each sale, so each peso sold leaves ${(100 - d.share * 100).toFixed(1)} centavos to cover them.`, rows: [...k.cats.filter(c => c.fixed && c.usual).sort((a, b) => b.usual - a.usual).map(c => [c.cat, 'usual month', c.usual]), ...(d.up ? [['Price rises you approved', 'every month', d.up]] : [])], total: Math.round(d.costs / 100) * 100, calc: 'Needed each day' }; },
+  evenhome() { const d = daily(k), x = WHY.even(); return { ...x, t: 'What a day must sell to also pay you', rows: [...x.rows, ['You take home', 'usual month', k.usualDraw]], total: Math.round(d.home / 100) * 100 }; },
+  low() { // what comes in and goes out between today and the tightest day
+    const low = lowest(f.days, T0, dn('2027-01-31')), by = {}, span = m => m.length > 2 ? m.length + ' payments' : m.map(x => day(ds(x.n))).join(' and ');
+    f.moves.filter(m => m.n <= low.n).forEach(m => (by[m.t] = by[m.t] || []).push(m));
+    const { Sales: s = [], ...out } = by, rows = Object.entries(out).map(([t, l]) => [t, span(l), sum(l, m => m.x)]).sort((a, b) => a[2] - b[2]);
+    return { t: 'Why ' + day(ds(low.n)) + ' is the tightest', how: 'What is expected to come in and go out between today and that day. It is a guess from your usual months. Money customers still owe you is not counted until it comes.', rows: [['Cash today', '', k.cash], ['Sales', '21 December to ' + day(ds(low.n)), sum(s, m => m.x)], ...rows], total: low.cash, est: true, calc: 'Cash left on ' + day(ds(low.n)),
+      more: '<h3>Your cash each Sunday after that</h3>' + weeks(low.n) };
+  }
+};
+const weeks = from => { const l = f.days.filter(d => d.n > from && d.n <= dn('2027-02-28') && new Date(d.n * 864e5).getUTCDay() === 0); return `<table class="t"><tbody>${l.map(d => `<tr><th scope="row">${day(ds(d.n))}</th><td class="n">about ${about(d.cash)}</td></tr>`).join('')}</tbody></table>`; };
+const newest = l => l.slice().sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+function whyOf(key) {
+  if (!key.startsWith('cost:')) return WHY[key]();
+  const c = key.slice(5), list = newest(k.inM(k.bills, NOW).filter(b => b.cat === c)), e = f.months[0].est[c] || 0, u = k.cats.find(x => x.cat === c).usual;
+  return { t: c + ' in December', how: `A usual month is ${peso(u)}.`, rows: [...list.map(b => [b.sup, day(b.d) + (b.no ? ', ' + b.no : ''), b.amt]), ...(e ? [['Still expected', 'from your usual months', e]] : [])], total: sum(list, amtOf) + e, est: e > 0 };
+}
+
+// ---------- windows ----------
+const dlg = () => $('#dlg');
+function win(title, html) { const d = dlg(); d.innerHTML = `<div class="in"><header><h2 id="dt">${h(title)}</h2><button type="button" class="x" data-do="close" aria-label="Close">${ic('x')}</button></header>${html}</div>`; if (!d.open) d.showModal(); d.scrollTop = 0; }
+const shut = () => { if (dlg().open) dlg().close(); };
+function showWhy(key) {
+  const w = whyOf(key);
+  if (w.est) { w.rows.forEach(r => { r[2] = Math.round(r[2] / 100) * 100; }); w.total = sum(w.rows, r => r[2]); } // guesses are shown in whole pesos, and the column still adds up
+  win(w.t, `<p class="mut">${h(w.how)}</p>${w.rows.length ? `<div class="scroll"><table class="t"><tbody>${w.rows.map(r => `<tr><th scope="row">${h(r[0])}${r[1] ? `<br><span class="small mut">${h(r[1])}</span>` : ''}</th><td class="n">${peso(r[2])}</td></tr>`).join('')}<tr class="sum"><th scope="row">${w.calc || 'Total'}</th><td class="n">${peso(w.total)}</td></tr></tbody></table></div>` : `<p>${h(w.none || 'Nothing here yet.')}</p>`}${w.more || ''}`);
+}
+function message(title, make) {
+  win(title, `<p class="mut">Change the words if you like, then copy it into Messenger, Viber or a text.</p><label class="f">Message<textarea id="msg">${h(make())}</textarea></label><button type="button" class="btn go" data-do="copy">${ic('copy')}Copy message</button><p class="small mut">The app does not send it for you.</p>`);
+}
+function payWin(kind, id) {
+  const x = kind === 'pay' ? k.unpaid.find(b => b.id === id) : k.debts.find(b => b.id === id); if (!x) return;
+  U.pay = { kind, id, how: 'gcash' };
+  win(kind === 'pay' ? 'Mark as paid' : 'They paid you', `<p><b>${h(x.sup || x.who)}</b>, ${peso(x.left)} left${x.due ? ', due ' + day(x.due) : ''}</p><form id="pform" novalidate style="display:grid;gap:16px"><label class="f">Amount in pesos<input name="amt" class="money" inputmode="decimal" maxlength="14" value="${num(x.left).replace(/\.00$/, '')}"></label><div><p class="small" style="font-weight:600;margin-bottom:6px">How</p>${seg('How it was paid', 'payhow', [['cash', 'Cash'], ['gcash', 'GCash'], ['bank', 'Bank']], 'gcash')}</div><p class="err" role="alert"></p><button class="btn go">Save</button></form><p class="small mut">This only writes it down. The app never moves your money.</p>`);
+}
+function typeBill(cat) {
+  const c = k.t.costs.find(x => x.cat === cat);
+  win('Type a bill', `<form id="tform" novalidate><div class="grid2"><label class="f wide">Who is it from<input name="sup" maxlength="60" value="${h(c ? c.sup : '')}"></label><label class="f">Bill number<input name="no" maxlength="30"></label><label class="f">Amount in pesos<input name="amt" class="money" inputmode="decimal" maxlength="14"></label><label class="f">Bill date<input type="date" name="d" max="${TODAY}" value="${TODAY}"></label><label class="f">Due date<input type="date" name="due" value="${ds(T0 + 14)}"></label><label class="f wide">Kind of cost<select name="cat">${opts(kinds(), cat || 'Other costs')}</select></label><label class="f wide">Is it paid<select name="paid">${opts([['', 'Not yet'], ['cash', 'Yes, cash'], ['gcash', 'Yes, GCash'], ['bank', 'Yes, bank']], '')}</select></label></div><p class="err" role="alert" style="margin-top:12px"></p><button class="btn go" style="width:100%;margin-top:14px">Save bill</button></form>`);
+}
+function askWin() {
+  const b = k.t.buy, qs = V.q({ price: peso(b.price * 100), item: b.item });
+  win('Ask about your money', `${U.said >= 0 ? `<div class="reply" aria-live="polite"><p class="q">${h(qs[U.said])}</p>${answer(U.said)}</div>` : ''}<div class="qs">${qs.map((q, i) => i === U.said ? '' : `<button type="button" data-do="q" data-v="${i}">${h(q)}</button>`).join('')}</div><p class="small mut">Each answer is worked out from the entries, with fixed sentences. No AI is used in this demo.</p>`);
+}
+function answer(n) {
+  const d = f.months[0], s = k.salesIn(NOW), c = k.costsIn(NOW), held = box('held')[0];
+  if (n === 0) return `<p>${h(V.a0({ s, c, p: s - c, rest: d.costs - c, end: d.profit }))}</p>`;
+  if (n === 1) { const b = bridge(k, NOW), vals = [b.profit, b.owe, b.owed, b.home, b.change]; return `<p>${h(V.a1)}</p><table><tbody>${V.bridge(b).map((t, i) => `<tr><td>${h(t)}</td><td class="n">${vals[i] > 0 && i ? '+' : ''}${peso(vals[i])}</td></tr>`).join('')}</tbody></table>`; }
+  if (n === 2) return `<p>${h(V.a2({ list: k.unpaid.slice(0, 4), held: held && held.sup }))}</p>`;
+  if (n === 3) { const o = k.debts[0]; return `<p>${h(V.a3(o ? { n: new Set(k.debts.map(x => x.who)).size, sum: sum(k.debts, x => x.left), who: o.who, amt: o.left, days: T0 - dn(o.due), due: o.due } : { n: 0 }))}</p>`; }
+  if (n === 4) { const x = canBuy(f.days, k.t.buy.price * 100, 1); return `<p>${h(V.a4(x).join(' '))} ${h(x.paid)}</p>`; }
+  const over = k.cats.map(x => ({ cat: x.cat, more: k.costsIn(NOW, x.cat) - x.usual, u: x.usual })).filter(x => x.u && x.more > 2e4 && x.more > x.u * .05).sort((a, b) => b.more - a.more)[0], u = k.inbox.find(i => i.flag === 'up' && !i.agreed && ['up', 'ok'].includes(i.st));
+  return `<p>${h(V.a5({ cat: over && over.cat, more: over && over.more, up: u && { what: u.what, old: peso(u.old * 100), now: peso(u.lines[0][2] * 100) } }))}</p>`;
+}
+function bizWin() {
+  win('Businesses', `<p class="mut">One app. Each business has its own inbox, books and numbers.</p><ul class="biz">${Object.entries(S.biz).map(([id, b]) => `<li><button type="button" class="one" data-do="open" data-id="${id}"${id === S.cur ? ' aria-current="true"' : ''}><strong>${h(b.name)}</strong><span class="small mut">${h(TYPES[b.type].label.replace(' (start empty)', ''))}, ${h(slug(b.name))}@bills.example</span></button>${['gym', 'cafe'].includes(id) ? '' : `<button type="button" class="x" style="border-radius:12px;height:auto" data-do="drop" data-id="${id}" aria-label="Remove ${h(b.name)}">${ic('x')}</button>`}</li>`).join('')}</ul>
+    <form id="nform" novalidate style="display:grid;gap:14px;border-top:1px solid var(--rule);padding-top:18px"><h3>Add a business</h3><div class="grid2"><label class="f">Its name<input name="name" maxlength="36" autocomplete="off"></label><label class="f">What kind<select name="type">${opts(Object.entries(TYPES).map(([id, t]) => [id, t.label]), 'gym')}</select></label></div><p class="err" role="alert"></p><button class="btn go">Add</button><p class="small mut">It starts with made-up numbers for that kind of business, under the name you type.</p></form>
+    <button type="button" class="lnk" data-do="reset" style="justify-self:start">Start the demo over</button>`);
+}
+function aboutWin() {
+  win('What is real in this demo', `<h3>Real</h3><p>The sums, the projections, the answers and the files. Change something and every screen follows. Changes are saved only on this device.</p>
+    <h3>Pretend</h3><p>The businesses, emails and documents are made up. No email is connected. No AI reads anything here: the reading was prepared in advance. The day is fixed at 20 December 2026.</p>
+    <h3>How the real app would work</h3><p>You forward bills to your own address or snap a photo. AI reads them. You check and approve. Nothing enters your books without you.</p>
+    <h3>What it does not do</h3><p>It does not file taxes, make official invoices, run payroll or move money. It gives your bookkeeper or accountant clean records. It does not replace them.</p>
+    <h3>Price</h3><p>${peso(FEE * 100)} a month for each business.</p>`);
+}
+
+// ---------- every button ----------
+let timer, told = 0;
+const hush = () => { clearTimeout(timer); $('#toast').innerHTML = ''; };
+function toast(t, id) { const el = $('#toast'); clearTimeout(timer); told = Date.now(); el.innerHTML = `<p>${h(t)}</p>${id ? `<button type="button" data-do="undo" data-id="${id}" data-b="${S.cur}">Undo</button>` : ''}`; timer = setTimeout(() => { if (el.contains(document.activeElement)) return; el.innerHTML = ''; }, id ? 9000 : 5000); }
+function done(t, id) { save(); shut(); render(); toast(t, id); }
+function doAct(a, t) { const r = act(B(), a); if (r.why) { toast(r.why); return r; } done(t, r.id); return r; }
+const go = to => { if (location.hash === '#' + to) route(); else location.hash = to; };
+function next() { if (phone.matches) go('bills'); else { U.open = null; if (location.hash !== '#bills') history.replaceState(null, '', '#bills'); render(); } }
+const pressed = (el, v) => $$('button', el.parentElement).forEach(b => b.setAttribute('aria-pressed', b === el));
+
+const DO = {
+  go: el => go(el.dataset.to), tab: el => go(el.dataset.to), why: el => showWhy(el.dataset.k), close: shut, about: aboutWin, switch: bizWin,
+  ask() { U.said = -1; askWin(); }, q(el) { U.said = +el.dataset.v; askWin(); },
+  fetch() { const r = act(B(), { a: 'fetch' }); if (r.why) return toast(r.why); const n = derive(B()).inbox.filter(i => i.fresh).length; save(); render(); toast(`${n} new bill collected. It is under “Ready to approve”.`); },
+  fake(el) { if (doAct({ a: 'fake', i: el.dataset.id }, 'Stopped. It was never added to your books.').id) next(); }, real(el) { doAct({ a: 'real', i: el.dataset.id }, 'Released. Check it, then approve.'); },
+  dup(el) { if (doAct({ a: 'dup', i: el.dataset.id }, 'Copy removed. It will not show under “To pay”.').id) next(); }, notdup(el) { doAct({ a: 'notdup', i: el.dataset.id }, 'Kept. Change the bill number, then approve.'); },
+  kept(el) { const i = k.inbox.find(x => x.id === el.dataset.id); doAct({ a: 'kept', i: i.id }, `Good. The amount to approve is now ${peso(i.old * i.qty * 100)}.`); }, total(el) { U.entry.amt = num(+el.dataset.v).replace(/\.00$/, ''); $('#eamt').value = U.entry.amt; $('#lineerr').textContent = ''; pressed(el); },
+  pick(el) { U.pick = +el.dataset.v; pressed(el); const i = $('#bform [name=amt]'); i.value = U.pick; $('#bform .err').textContent = ''; },
+  undo(el) { // an Undo only ever touches the business it came from
+    if (el.dataset.b && el.dataset.b !== S.cur) return hush(); const r = undo(B(), el.dataset.id); if (r.why) return toast(r.why); save(); render(); toast(r.gone.i ? 'Undone. The bill is back where it was.' : r.gone.a === 'pay' ? 'Payment removed. The bill is back under “To pay”.' : 'Removed.'); },
+  pay: el => payWin('pay', el.dataset.id), got: el => payWin('got', el.dataset.id), payhow(el) { U.pay.how = el.dataset.v; pressed(el); },
+  typebill: el => typeBill(el.dataset.cat),
+  askprice(el) { const i = k.inbox.find(x => x.id === el.dataset.id); message('Write to the supplier', () => V.askPrice({ what: i.what, old: peso(i.old * 100), now: peso(i.lines[0][2] * 100), no: i.no, biz: B().name })); },
+  askbill() { message('Ask for the bill', () => V.askBill({ word: k.t.missing.word, biz: B().name })); },
+  remind(el) { const s = k.debts.find(x => x.id === el.dataset.id); message('Reminder for ' + s.who, () => V.remind({ amt: peso(s.left), what: s.what || s.cat, biz: B().name, due: s.due, past: s.due < TODAY })); },
+  async copy() { const t = $('#msg'); let ok = false; try { await navigator.clipboard.writeText(t.value); ok = true; } catch { t.focus(); t.select(); try { ok = document.execCommand('copy'); } catch { } } shut(); toast(ok ? 'Copied. Paste it into your chat.' : 'Could not copy. Select the words and copy them by hand.'); },
+  example(el) { U.line = el.textContent; $('#line').value = U.line; reading(); },
+  times(el) { buyNow().times = +el.dataset.v; pressed(el); aheadOut(); }, mult(el) { U.mult = +el.dataset.v; pressed(el); aheadOut(); },
+  unlever() { U.grow = 0; U.extra = 0; U.draw = null; U.mult = 1; render(); },
+  file(el) { const kind = el.dataset.v, text = { entries: entriesCsv, profit: profitCsv, open: openCsv }[kind](k), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = `${slug(B().name)}-${{ entries: 'all-entries', profit: 'profit-by-month', open: 'unpaid-and-unapproved' }[kind]}.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('File saved: ' + a.download); },
+  print: () => window.print(),
+  open(el) { S.cur = el.dataset.id; clean(); save(); shut(); hush(); go('today'); },
+  drop(el) { if (!el.dataset.sure) { el.dataset.sure = 1; el.style.cssText += ';width:auto;padding:0 14px;font-weight:700'; el.textContent = 'Remove?'; return; } const id = el.dataset.id; delete S.biz[id]; if (S.cur === id) { S.cur = 'gym'; clean(); hush(); } save(); render(); bizWin(); },
+  reset(el) { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Tap again to erase your changes and start over'; return; } S = fresh(); clean(); save(); shut(); go('today'); render(); toast('The demo is back to the start.'); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-do]'); if (el) { DO[el.dataset.do](el); return; }
+  if (e.target === dlg()) shut();
+});
+document.addEventListener('submit', e => {
+  e.preventDefault(); const fm = e.target, v = n => fm.elements[n].value.trim(), bad = t => { const x = $('.err', fm); x.textContent = t; x.scrollIntoView({ block: 'nearest' }); };
+  if (fm.id === 'quick') return saveEntry();
+  if (fm.id === 'bform') { const i = k.inbox.find(x => x.id === fm.dataset.id); if (i.st === 'unclear' && !v('amt')) return bad('Choose the right amount first.');
+    const r = act(B(), { a: 'ok', i: i.id, f: { sup: v('sup'), no: v('no'), d: v('d'), due: v('due'), cat: v('cat'), amt: centavos(v('amt')) } }); if (r.why) return bad(r.why); U.pick = null; done(`Approved. ${peso(centavos(v('amt')))} added to December costs.`.replace('December', month(v('d'))), r.id); next(); }
+  if (fm.id === 'pform') { const p = U.pay, r = act(B(), p.kind === 'pay' ? { a: 'pay', b: p.id, amt: centavos(v('amt')), how: p.how } : { a: 'got', s: p.id, amt: centavos(v('amt')), how: p.how }); if (r.why) return bad(r.why); done(p.kind === 'pay' ? 'Marked as paid. Cash went down, profit did not change.' : 'Saved. Cash went up.', r.id); }
+  if (fm.id === 'tform') { const r = act(B(), { a: 'bill', f: { sup: v('sup'), no: v('no'), d: v('d'), due: v('due'), cat: v('cat'), amt: centavos(v('amt')) }, ...(v('paid') ? { paid: v('paid') } : {}) }); if (r.why) return bad(r.why); done('Bill saved.', r.id); if (location.hash === '#bills-missing') next(); }
+  if (fm.id === 'nform') { const name = v('name'); if (!name) return bad('Type the name of the business.'); if (Object.values(S.biz).some(b => b.name.toLowerCase() === name.toLowerCase())) return bad('You already have a business with that name.'); let n = 1; while (S.biz['n' + n]) n++; S.biz['n' + n] = { type: v('type'), name, log: [] }; S.cur = 'n' + n; clean(); save(); shut(); go('today'); render(); toast(v('type') === 'empty' ? name + ' is ready. Type your first sale.' : name + ' added, with made-up numbers.'); }
+});
+document.addEventListener('input', e => {
+  const t = e.target; hush(); // the last message must not cover what is being typed
+  if (t.id === 'line') { U.line = t.value; reading(); }
+  else if (t.dataset.e) { U.entry[t.dataset.e] = t.value; $('#lineerr').textContent = ''; if (['kind', 'how'].includes(t.dataset.e)) { entryBox(); $('#' + t.id).focus(); } }
+  else if (t.id === 'bitem') buyNow().item = t.value; else if (t.id === 'bprice') { buyNow().price = t.value; aheadOut(); }
+  else if (t.id === 'lgrow') { U.grow = +t.value / 100; aheadOut(); } else if (t.id === 'lextra') { U.extra = +t.value * 100; aheadOut(); } else if (t.id === 'ldraw') { U.draw = +t.value * 100; aheadOut(); }
+  else if (t.id === 'lcush') { B().cushion = +t.value * 100; k.cushion = B().cushion; save(); aheadOut(); }
+  else if (t.id === 'rmonth') { U.month = t.value; render(); $('#rmonth').focus(); }
+  else if (t.closest('form')) { const x = $('.err', t.closest('form')); if (x) x.textContent = ''; }
+});
+// Tap a box and the same spot lights up on the document.
+document.addEventListener('focusin', e => { $$('.paper mark.on').forEach(m => m.classList.remove('on')); if (e.target.closest?.('#bform')) $(`.paper mark[data-f="${e.target.name}"]`)?.classList.add('on'); });
+
+function render() {
+  k = derive(B()); f = forecast(k);
+  $('#bizname').textContent = B().name;
+  const n = box('held', 'dup', 'up', 'unclear', 'ready').length + (missing() ? 1 : 0);
+  $$('.stops button').forEach(b => { if (b.dataset.to === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const badge = $('#badge'); badge.hidden = !n; badge.innerHTML = n + '<span class="vh"> to check</span>';
+  document.body.style.overflow = '';
+  wide?.disconnect(); chartRO.disconnect(); drawers = []; // the old charts are about to go
+  const v = views[tab](); $('#main').innerHTML = v.html; v.after?.();
+  $('#nosave').hidden = canSave;
+}
+function route() {
+  const [t, id] = location.hash.slice(1).split(/-(.*)/); const was = tab, wasOpen = U.open;
+  tab = views[t] ? t : 'today'; U.open = tab === 'bills' && id ? id : null; if (U.open !== wasOpen) U.pick = null;
+  render();
+  if (was !== tab && Date.now() - told > 600) $('#toast').innerHTML = '';
+  if (was !== tab || (phone.matches && !U.open && !wasOpen)) { scrollTo(0, 0); $('#title')?.focus({ preventScroll: true }); }
+  if (U.open && phone.matches) { $('#detail').scrollTop = 0; $('.back')?.focus({ preventScroll: true }); }
+  else if (wasOpen && !U.open && phone.matches) $(`[data-to="bills-${wasOpen}"]`)?.focus();
+}
+addEventListener('hashchange', () => { shut(); route(); });
+phone.addEventListener('change', render);
+document.title = APP + ' demo'; $$('[data-app]').forEach(x => x.textContent = APP);
+route();
+
+}</script>
+</body>
+</html>

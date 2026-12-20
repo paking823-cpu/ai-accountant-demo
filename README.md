@@ -47,4 +47,4 @@ node src/build.mjs
 
 ## Tests
 
-`src/test.js` runs 922 checks on the numbers. The scripts in `src/checks/` open a private Chrome (on a Mac) and test the buttons, offline use and downloads at laptop and phone sizes: `run-buttons.mjs`, `offline.mjs`, `real.mjs` and `guide.mjs`.
+`src/test.js` runs 922 checks on the numbers. The scripts in `src/checks/` open a private Chrome (on a Mac) and test the buttons, offline use and downloads at laptop and phone sizes: `run-buttons.mjs`, `offline.mjs` and `real.mjs`. `guide.mjs` needs private notes that are not in this repo.
